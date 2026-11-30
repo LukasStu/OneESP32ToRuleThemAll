@@ -1,89 +1,119 @@
-# Aktuelle Berechnung der Tagesenergie
+# Berechnung der Tagesenergie
 
-Diese Beschreibung bezieht sich auf das Template
-[wp_daily_energy_combined.yaml](../yaml/wp_daily_energy_combined.yaml), nicht auf
-einen geplanten Umbau. Ziel ist, zunächst die **Tageszähler** und ihre
-Berechnung zu verstehen; eine spätere Optimierung ist hier nicht beschrieben.
-Das Template [wp_generic_combined.yaml](../yaml/wp_generic_combined.yaml)
-kombiniert dagegen unter anderem **Gesamtzähler** und hat keinen
-Mitternachtsoffset.
+Das Template [wp_daily_energy_combined.yaml](../yaml/wp_daily_energy_combined.yaml)
+wertet je Zähler zwei CAN-Properties aus: `TAG_KWH` und `TAG_WH`. Bei der
+WPL 13 ACS Classic betrifft das Strom und Wärmeertrag, jeweils für Heizung
+und Warmwasser.
 
-## Welche Zähler werden gelesen?
+## Abfragen und Tageswechsel
 
-Bei der WPL 13 ACS Classic wird das Template für vier unabhängige Zähler
-verwendet: elektrische Energie und Wärmeenergie, jeweils für Heizung und
-Warmwasser. Die Anfragen gehen an den CAN-Teilnehmer `Manager`:
-[wpl13acs_classic.yaml](../yaml/wpl13acs_classic.yaml).
+```mermaid
+flowchart TD
+    BOOT["ESP startet"] --> RESTORE["Gespeicherten Tageswert,<br/>WP-Zählerstand und Datum wiederherstellen"]
+    RESTORE --> POLL["Wh und kWh anfragen"]
+    TIMER["Alle fünf Minuten<br/>(Minute 4, 9, 14 usw.)"] --> CLEAR["Unvollständiges Paar melden;<br/>alte Teilantworten verwerfen"]
+    CLEAR --> POLL
+    POLL --> WAIT{"Beide Antworten<br/>eingetroffen?"}
+    WAIT -- Nein --> TIMER
+    WAIT -- Ja --> PAIR["Ein Wertepaar auswerten<br/>(siehe nächstes Diagramm)"]
+    PAIR --> TIMER
 
-Für jede Kombination fragt der ESP zwei CAN-Properties ab: eine mit dem Namen
-`*_TAG_KWH` und eine mit dem Namen `*_TAG_WH`. Der Wh-Wert wird also ebenfalls
-von der Wärmepumpe gelesen; nur der ESPHome-Sensor für diesen Wert ist
-`internal` und wird nicht als eigene Entität angezeigt. Die beiden Werte
-bilden den kWh- und den Wh-Anteil des Tageszählers.
+    MIDNIGHT["00:00 Uhr SNTP-Zeit"] --> ZERO["ESP-Tageswert auf 0 setzen<br/>und sofort veröffentlichen"]
+    ZERO --> KEEP["Letzten gültigen WP-Zählerstand behalten;<br/>angefangene Teilantworten verwerfen"]
+    KEEP --> NEXT["Auf nächste Abfrage warten"]
+    NEXT --> TIMER
+```
 
-Beispiel aus dem [CAN-Log](../esphome-web-42e025-logs.txt): Für die elektrische
-Energie Heizung werden `EL_AUFNAHMELEISTUNG_HEIZ_TAG_WH` mit Rohwert 745 und
-`EL_AUFNAHMELEISTUNG_HEIZ_TAG_KWH` mit Rohwert 7 beantwortet. Der veröffentlichte
-Wert beträgt anschließend 7,06 kWh; in ihn fließt auch der gespeicherte Offset
-ein.
+## Auswertung eines Wertepaares
 
-## Einheiten und Auflösung
+```mermaid
+flowchart TD
+    PAIR["Wh- und kWh-Antwort vorhanden"] --> TIME{"SNTP-Zeit gültig?"}
+    TIME -- Nein --> WAIT["Paar verwerfen;<br/>nächste Abfrage abwarten"]
+    TIME -- Ja --> DAY{"Gespeichertes Datum<br/>ist ein anderer Tag?"}
+    DAY -- Ja --> MISSED["Verpassten Tageswechsel melden;<br/>Tageswert und Vergleichsstand zurücksetzen;<br/>0 veröffentlichen"]
+    DAY -- Nein --> RAW["WP-Zählerstand berechnen:<br/>TAG_KWH × 1000 + TAG_WH in Wh"]
+    MISSED --> RAW
+    RAW --> BASE{"Gültiger Vergleichsstand<br/>vorhanden?"}
+    BASE -- Nein --> FIRST{"Mitternacht ohne<br/>Vergleichsstand erlebt?"}
+    FIRST -- Nein --> INIT["WP-Stand als Schätzung<br/>des Tageswerts übernehmen"]
+    FIRST -- Ja --> INITZERO["WP-Stand als Vergleich speichern;<br/>Tageswert bleibt 0"]
+    INIT --> PUBLISH["Tageswert in kWh veröffentlichen"]
+    INITZERO --> PUBLISH
+    BASE -- Ja --> COMPARE{"Neuer WP-Stand<br/>größer/gleich?"}
+    COMPARE -- Ja --> DIFF["Differenz addieren;<br/>Vergleichsstand aktualisieren"]
+    DIFF --> PUBLISH
+    COMPARE -- Nein --> HOLD["Tageswert halten;<br/>Status 'Zaehler wird geprueft'"]
+    HOLD --> LOW{"Stand höchstens 50 %<br/>des alten Vergleichsstands?"}
+    LOW -- Nein --> WAIT["Vergleichsstand behalten;<br/>auf Erholung oder weitere Werte warten"]
+    LOW -- Ja --> RISE{"Nächster vollständiger Stand<br/>steigt und bleibt im niedrigen Bereich?"}
+    RISE -- Nein --> WAIT
+    RISE -- Ja --> RESET["Reset als plausibel bestätigen;<br/>neuen Stand zum Tageswert addieren"]
+    RESET --> PUBLISH
+    WAIT --> PUBLISH
+```
 
-- **Tageszähler:** Der Code kombiniert `*_TAG_KWH` mit `*_TAG_WH / 1000`.
-  Ohne Offset ergeben beispielsweise die Rohwerte 7 und 745 rechnerisch
-  7,745 kWh. Der veröffentlichte Sensor ist standardmäßig mit zwei
-  Nachkommastellen konfiguriert; dies allein belegt nicht die tatsächliche
-  Messauflösung der Wärmepumpe. Nach Angabe zur Anlage beträgt sie 0,01 kWh
-  (10 Wh).
-- **Gesamtzähler:** Für den Wärmeertrag kombiniert
-  [wp_generic_combined.yaml](../yaml/wp_generic_combined.yaml) `*_SUM_MWH` mit
-  `*_SUM_KWH / 1000` und gibt MWh aus. Die Rohwerte 9 und 911 ergeben
-  9,911 MWh beziehungsweise 9.911 kWh. Nach dieser Interpretation entspricht
-  ein Schritt des kWh-Rohwerts 1 kWh, nicht 0,001 kWh. Die Gesamtzähler sind
-  von den Tageszählern zu unterscheiden.
+## Grenzen und Neustarts
 
-## Abfrage und Berechnung
-
-1. Beim ESP-Start werden beide Properties in die Anfragewarteschlange gestellt.
-2. Danach geschieht dies alle fünf Minuten, jeweils zur Minute 4, 9, 14 usw.
-3. Der Wh-Wert wird mit 0,001 multipliziert und der gespeicherte Offset
-   abgezogen.
-4. Beim Empfang des kWh-Werts wird dieser mit dem internen Wert addiert und als
-   Energiesensor veröffentlicht:
-
-   ```text
-   Sensorwert in kWh = TAG_KWH + TAG_WH / 1000 - Offset
-   ```
-
-Der Code summiert keine Differenzen zwischen aufeinanderfolgenden vollständigen
-Zählerständen.
-
-## Was passiert um Mitternacht?
-
-Der ESP führt um 00:00 Uhr anhand seiner SNTP-Zeit für jeden Zähler aus:
-
-1. Den zuletzt empfangenen **rohen Wert von `*_TAG_WH`** durch 1000 teilen und
-   als Offset speichern. `*_TAG_KWH` wird dabei nicht berücksichtigt.
-2. Den veröffentlichten Energiesensor auf `0.0` setzen.
-
-Dabei wird keine CAN-Anfrage ausgelöst und kein Reset an die Wärmepumpe
-gesendet. Der Offset wird erst beim nächsten Empfang von `*_TAG_WH` auf den
-internen Sensor angewendet. Der Reset des WP-Tageszählers ist davon unabhängig.
-
-Beispiel: Der letzte Rohwert von `*_TAG_WH` vor Mitternacht beträgt 780. Der ESP
-speichert `0,780 kWh` als Offset. Liefert die Wärmepumpe nach ihrem Reset für
-`*_TAG_KWH` den Wert 0 und für `*_TAG_WH` den Wert 20, ergibt die nächste
-Berechnung `0 + 0,020 - 0,780 = -0,760 kWh`.
-Ein solcher Rückgang wird aktuell nicht erkannt oder korrigiert.
-
-## Persistenz und Grenzen
-
-- Pro Zähler ist nur der Offset mit `restore_value: yes` zur Wiederherstellung
-  vorgesehen. Vollständiger letzter Zählerstand, Messzeitpunkt und kumulierte
-  Tagesenergie werden nicht persistent gespeichert.
-- Nach einem Neustart müssen die beiden CAN-Werte erneut eintreffen; ein
-  Vergleich mit einem gespeicherten vollständigen Messwert findet nicht statt.
-- Die Implementierung prüft weder auf WP-Resets noch auf negative Ergebnisse.
-  Sie kann Energie zwischen Messungen nicht exakt einem Kalendertag zuordnen.
-- Die veröffentlichten Sensoren sind als `total_increasing` deklariert; das
-  verhindert im ESP selbst weder negative Werte noch einen Rückgang.
+- Jeder Rückgang hält zunächst den Tageswert und setzt den Diagnose-Textsensor
+  `<Sensorname> Status` auf `Zaehler wird geprueft`. Ein Reset wird erst
+  angenommen, wenn der neue Stand höchstens die Hälfte des vorherigen
+  Vergleichsstands beträgt und ein weiterer vollständiger Stand ansteigt,
+  während er niedrig bleibt. Der erste niedrige Stand allein wird nicht
+  addiert. Kehrt der Zähler zum alten Vergleichsstand zurück, wird der Rückgang
+  als Korrektur behandelt.
+- Die Reset-Erkennung ist eine Plausibilitätsregel, kein Beweis: Ein fehlerhaftes
+  Wertepaar mit anschließendem niedrigen Anstieg kann wie ein Reset aussehen.
+  Umgekehrt bleibt ein echter Reset, dessen erster verfügbarer Stand über der
+  Hälfte des alten Vergleichsstands liegt, zunächst ungeklärt. Während der
+  Prüfung bleibt der veröffentlichte Tageswert stehen; der Statussensor macht
+  die Unsicherheit in Home Assistant separat sichtbar.
+- Ein zwischen zwei Abfragen liegender WP-Reset lässt sich nicht sekundengenau
+  der Zeit vor oder nach Mitternacht zuordnen. Wird er erst nach Mitternacht
+  sichtbar, zählt der neue WP-Stand zum neuen Tag und kann einen Vortagsanteil
+  enthalten. Auch Zuwächse seit der letzten Abfrage vor Mitternacht können dem
+  neuen Tag zugerechnet werden.
+- Ein kleiner Rückgang, auch über eine kWh-Grenze, löst nicht sofort einen
+  Reset aus. Der Vergleich bleibt bis zur Erholung beim letzten bestätigten
+  Stand; dadurch kann die Aktualisierung des Tageswerts verzögert sein.
+- Im vorhandenen Log fällt `WAERMEERTRAG_WW_TAG` von 3,390 auf 3,372 kWh,
+  während `TAG_KWH` bei 3 bleibt. Die neue Regel hält den Tageswert bei diesem
+  Rückgang und verrechnet erst wieder, wenn sich der Zähler erholt.
+- Ein Reset, der zwischen zwei Abfragen stattfindet und bis zur nächsten
+  Abfrage bereits wieder mindestens den alten kWh-Anteil erreicht, ist nicht
+  erkennbar.
+- Ein zeitlich vermischtes CAN-Antwortpaar kann trotz der Reset-Prüfung einen
+  falschen Verlauf vortäuschen. Die Prüfung reduziert das Risiko, kann aber
+  ohne Transaktionskennung oder atomare Messung keinen falschen Messwert
+  vollständig ausschließen.
+- Die WP aktualisiert die Tageszähler im vorhandenen Log teilweise nur
+  stündlich. Die tatsächliche Energie kann deshalb nicht minutengenau den
+  Tagen zugeordnet werden.
+- Wh- und kWh-Antworten sind keine atomare Momentaufnahme. Sehr verspätete
+  CAN-Antworten können einem späteren Abfrageintervall zugeordnet werden.
+- Der Wh-Anteil wird auf den Bereich 0 bis 999 geprüft. Werte außerhalb dieses
+  Bereichs werden verworfen und als `Wh-Anteil ungueltig` gemeldet.
+- Tageswert, Datum, letzter gültiger WP-Stand, ein noch nicht geklärter
+  Rückgang und der Tagesschätzungsstatus werden persistent gespeichert. Nach
+  einem Neustart braucht der ESP gültige SNTP-Zeit und ein vollständiges
+  Wertepaar. Fiel der ESP über Mitternacht aus,
+  wird der aktuelle WP-Stand als Schätzung verwendet. Verzögerte
+  Flash-Schreibvorgänge können bei Stromausfall die zuletzt gespeicherten Werte
+  zurücksetzen.
+- Läuft der ESP um Mitternacht nicht oder ist seine Zeit ungültig, kann das
+  Nullsetzen nicht zu diesem Zeitpunkt ausgeführt werden.
+- Ohne vorherigen WP-Stand wird der erste Stand als Schätzung verwendet. Wurde
+  Mitternacht ohne Vergleichsstand erlebt, bleibt der Tageswert bei null und
+  das erste Paar dient als Ausgangspunkt. Beim ersten Flash mit der neuen
+  Logik kann die Übernahme des WP-Stands einen Sprung im Home-Assistant-Verlauf
+  verursachen.
+- Der veröffentlichte Sensor ist `total_increasing`; sein regulärer Rückgang
+  auf null erfolgt zur SNTP-Mitternacht.
+- Der Diagnose-Textsensor meldet `OK`, `Warte auf Messpaar`,
+  `Messpaar unvollstaendig`, `Uhrzeit nicht synchron`,
+  `Wh-Anteil ungueltig`,
+  `Tageswert geschaetzt`, `Tag unvollstaendig`,
+  `Reset plausibel erkannt` oder `Zaehler wird geprueft`. Er ist als
+  Diagnose-Entität markiert; die Werte
+  können in Home Assistant als separate Status-Zeitleiste neben dem
+  Energieverlauf angezeigt werden.

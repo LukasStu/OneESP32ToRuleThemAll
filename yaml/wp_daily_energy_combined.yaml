@@ -4,10 +4,58 @@ defaults:
   target: "Kessel"
 
 globals:
-  - id: gOFFSET_${property_wh}
-    type: float
+  - id: gRAW_KWH_${sensor_name}
+    type: uint16_t
+    initial_value: "0"
+  - id: gHAS_WH_${sensor_name}
+    type: bool
+    initial_value: "false"
+  - id: gHAS_KWH_${sensor_name}
+    type: bool
+    initial_value: "false"
+  - id: gPAIR_COMPLETE_${sensor_name}
+    type: bool
+    initial_value: "false"
+  - id: gLAST_TOTAL_${sensor_name}
+    type: uint32_t
     restore_value: yes
-    initial_value: "0.0"
+    initial_value: "0"
+  - id: gHAS_LAST_TOTAL_${sensor_name}
+    type: bool
+    restore_value: yes
+    initial_value: "false"
+  - id: gDAILY_TOTAL_${sensor_name}
+    type: uint32_t
+    restore_value: yes
+    initial_value: "0"
+  - id: gENERGY_DATE_${sensor_name}
+    type: uint32_t
+    restore_value: yes
+    initial_value: "0"
+  - id: gMIDNIGHT_WITHOUT_BASELINE_${sensor_name}
+    type: bool
+    restore_value: yes
+    initial_value: "false"
+  - id: gDAY_ESTIMATED_${sensor_name}
+    type: bool
+    restore_value: yes
+    initial_value: "false"
+  - id: gRESET_PENDING_${sensor_name}
+    type: bool
+    restore_value: yes
+    initial_value: "false"
+  - id: gRESET_CANDIDATE_${sensor_name}
+    type: uint32_t
+    restore_value: yes
+    initial_value: "0"
+  - id: gLOW_RESET_CANDIDATE_${sensor_name}
+    type: bool
+    restore_value: yes
+    initial_value: "false"
+  - id: gRESET_SEEN_${sensor_name}
+    type: bool
+    restore_value: yes
+    initial_value: "false"
 
 sensor:
   - platform: template
@@ -19,8 +67,6 @@ sensor:
     update_interval: never
     filters:
       - multiply: 0.001
-      - lambda: |-
-          return x - id(gOFFSET_${property_wh});
 
   - platform: template
     name: ${sensor_name}
@@ -32,21 +78,150 @@ sensor:
     state_class: total_increasing
     update_interval: never
 
+text_sensor:
+  - platform: template
+    name: "${sensor_name} Status"
+    id: ${sensor_name}_STATUS
+    entity_category: diagnostic
+    icon: "mdi:chart-timeline-variant"
+    update_interval: never
+
 esphome:
   on_boot:
     priority: -100
     then:
       - lambda: |-
-          // Handle the values received from the heat pump. Wh value is just stored in an internal sensor and published together with the kWh value on reception.
-          CallbackHandler::instance().addCallback(std::make_pair(${target},Property::k${property_wh}),[](const SimpleVariant& value){
+          auto publish_status = [](const char* status) {
+            if (!id(${sensor_name}_STATUS).has_state() || id(${sensor_name}_STATUS).state != status) {
+              id(${sensor_name}_STATUS).publish_state(status);
+            }
+          };
+
+          auto process_pair = [publish_status]() {
+            if (!id(gHAS_WH_${sensor_name}) || !id(gHAS_KWH_${sensor_name})) {
+              return;
+            }
+
+            const auto time = id(sntp_time).now();
+            id(gHAS_WH_${sensor_name}) = false;
+            id(gHAS_KWH_${sensor_name}) = false;
+            id(gPAIR_COMPLETE_${sensor_name}) = true;
+            if (!time.is_valid()) {
+              publish_status("Uhrzeit nicht synchron");
+              ESP_LOGW("daily_energy", "${sensor_name}: SNTP time is not valid; waiting for the next pair");
+              return;
+            }
+
+            const auto today = static_cast<std::uint32_t>(time.year) * 10000U +
+                               static_cast<std::uint32_t>(time.month) * 100U + time.day_of_month;
+            const auto raw_wh = id(${property_wh}).get_raw_state();
+            if (!is_valid_daily_wh_remainder(raw_wh)) {
+              publish_status("Wh-Anteil ungueltig");
+              ESP_LOGW("daily_energy", "${sensor_name}: TAG_WH is outside the expected 0-999 range");
+              return;
+            }
+            const auto wh = static_cast<std::uint32_t>(raw_wh);
+            const auto total = static_cast<std::uint32_t>(id(gRAW_KWH_${sensor_name})) * 1000U +
+                               static_cast<std::uint32_t>(wh);
+            if (id(gENERGY_DATE_${sensor_name}) != 0U && id(gENERGY_DATE_${sensor_name}) != today) {
+              ESP_LOGW("daily_energy", "${sensor_name}: day changed while offline; using current WP counter as an estimate");
+              id(gDAILY_TOTAL_${sensor_name}) = 0U;
+              id(gHAS_LAST_TOTAL_${sensor_name}) = false;
+              id(gMIDNIGHT_WITHOUT_BASELINE_${sensor_name}) = false;
+              id(gDAY_ESTIMATED_${sensor_name}) = true;
+              id(gRESET_PENDING_${sensor_name}) = false;
+              id(gRESET_CANDIDATE_${sensor_name}) = 0U;
+              id(gLOW_RESET_CANDIDATE_${sensor_name}) = false;
+              id(gRESET_SEEN_${sensor_name}) = false;
+              id(${sensor_name}).publish_state(0.0f);
+            }
+            id(gENERGY_DATE_${sensor_name}) = today;
+
+            if (!id(gHAS_LAST_TOTAL_${sensor_name})) {
+              id(gLAST_TOTAL_${sensor_name}) = total;
+              id(gHAS_LAST_TOTAL_${sensor_name}) = true;
+              if (!id(gMIDNIGHT_WITHOUT_BASELINE_${sensor_name})) {
+                ESP_LOGW("daily_energy", "${sensor_name}: no saved baseline; using WP counter as an estimate");
+                id(gDAILY_TOTAL_${sensor_name}) = total;
+                id(gDAY_ESTIMATED_${sensor_name}) = true;
+                publish_status("Tageswert geschaetzt");
+              } else {
+                ESP_LOGW("daily_energy", "${sensor_name}: no pre-midnight counter; using first pair as baseline");
+                id(gDAY_ESTIMATED_${sensor_name}) = true;
+                id(gMIDNIGHT_WITHOUT_BASELINE_${sensor_name}) = false;
+                publish_status("Tag unvollstaendig");
+              }
+              id(gRESET_PENDING_${sensor_name}) = false;
+              id(gRESET_CANDIDATE_${sensor_name}) = 0U;
+              id(gLOW_RESET_CANDIDATE_${sensor_name}) = false;
+              id(gRESET_SEEN_${sensor_name}) = false;
+              id(${sensor_name}).publish_state(id(gDAILY_TOTAL_${sensor_name}) * 0.001f);
+              return;
+            }
+
+            if (!id(${sensor_name}).has_state()) {
+              id(${sensor_name}).publish_state(id(gDAILY_TOTAL_${sensor_name}) * 0.001f);
+            }
+
+            DailyEnergyCounterState counter_state;
+            counter_state.last_total_wh = id(gLAST_TOTAL_${sensor_name});
+            counter_state.reset_candidate_wh = id(gRESET_CANDIDATE_${sensor_name});
+            counter_state.has_baseline = id(gHAS_LAST_TOTAL_${sensor_name});
+            counter_state.reset_pending = id(gRESET_PENDING_${sensor_name});
+            counter_state.low_reset_candidate = id(gLOW_RESET_CANDIDATE_${sensor_name});
+            const auto update = update_daily_energy_counter(counter_state, total);
+
+            id(gLAST_TOTAL_${sensor_name}) = counter_state.last_total_wh;
+            id(gRESET_CANDIDATE_${sensor_name}) = counter_state.reset_candidate_wh;
+            id(gHAS_LAST_TOTAL_${sensor_name}) = counter_state.has_baseline;
+            id(gRESET_PENDING_${sensor_name}) = counter_state.reset_pending;
+            id(gLOW_RESET_CANDIDATE_${sensor_name}) = counter_state.low_reset_candidate;
+
+            if (update.event == DailyEnergyEvent::DropStarted) {
+              publish_status("Zaehler wird geprueft");
+              ESP_LOGW("daily_energy", "${sensor_name}: counter decreased; holding the daily value until the reading is clarified");
+            } else if (update.event == DailyEnergyEvent::DropPending) {
+              publish_status("Zaehler wird geprueft");
+            } else if (update.event == DailyEnergyEvent::ResetConfirmed) {
+              ESP_LOGW("daily_energy", "${sensor_name}: reset confirmed after a low, increasing counter sequence");
+              id(gRESET_SEEN_${sensor_name}) = true;
+              publish_status(id(gDAY_ESTIMATED_${sensor_name}) ? "Tageswert geschaetzt" : "Reset plausibel erkannt");
+            } else if (update.event == DailyEnergyEvent::DropRecovered) {
+              ESP_LOGW("daily_energy", "${sensor_name}: counter recovered; the earlier decrease was treated as a correction");
+              publish_status(id(gDAY_ESTIMATED_${sensor_name}) ? "Tageswert geschaetzt" :
+                             (id(gRESET_SEEN_${sensor_name}) ? "Reset plausibel erkannt" : "OK"));
+            } else {
+              publish_status(id(gDAY_ESTIMATED_${sensor_name}) ? "Tageswert geschaetzt" :
+                             (id(gRESET_SEEN_${sensor_name}) ? "Reset plausibel erkannt" : "OK"));
+            }
+
+            id(gDAILY_TOTAL_${sensor_name}) += update.delta_wh;
+            id(${sensor_name}).publish_state(id(gDAILY_TOTAL_${sensor_name}) * 0.001f);
+          };
+
+          // Wait until both parts of the counter have arrived before evaluating it.
+          CallbackHandler::instance().addCallback(std::make_pair(${target},Property::k${property_wh}),[process_pair](const SimpleVariant& value){
+            if (id(gPAIR_COMPLETE_${sensor_name})) {
+              return;
+            }
             id(${property_wh}).publish_state(value.get<std::uint16_t>());
+            id(gHAS_WH_${sensor_name}) = true;
+            process_pair();
           });
-          CallbackHandler::instance().addCallback(std::make_pair(${target},Property::k${property_kwh}),[](const SimpleVariant& value){
-            id(${sensor_name}).publish_state(value.get<std::uint16_t>() + id(${property_wh}).state);
+          CallbackHandler::instance().addCallback(std::make_pair(${target},Property::k${property_kwh}),[process_pair](const SimpleVariant& value){
+            if (id(gPAIR_COMPLETE_${sensor_name})) {
+              return;
+            }
+            id(gRAW_KWH_${sensor_name}) = value.get<std::uint16_t>();
+            id(gHAS_KWH_${sensor_name}) = true;
+            process_pair();
           });
           // initial queueing of the Wh and kWh value
           queueRequest(${target}, Property::k${property_wh});
           queueRequest(${target}, Property::k${property_kwh});
+          publish_status(id(gRESET_PENDING_${sensor_name}) ? "Zaehler wird geprueft" :
+                         (id(gDAY_ESTIMATED_${sensor_name}) ? "Tageswert geschaetzt" :
+                          (id(gRESET_SEEN_${sensor_name}) ? "Reset plausibel erkannt" : "Warte auf Messpaar")));
 
 time:
   - platform: sntp
@@ -56,16 +231,42 @@ time:
         minutes: 4/5
         then:
           - lambda: |-
+              if (!id(gPAIR_COMPLETE_${sensor_name})) {
+                ESP_LOGW("daily_energy", "${sensor_name}: incomplete CAN counter pair");
+                if (!id(gRESET_PENDING_${sensor_name})) {
+                  id(${sensor_name}_STATUS).publish_state("Messpaar unvollstaendig");
+                }
+              }
+              id(gHAS_WH_${sensor_name}) = false;
+              id(gHAS_KWH_${sensor_name}) = false;
+              id(gPAIR_COMPLETE_${sensor_name}) = false;
               queueRequest(${target}, Property::k${property_wh});
               queueRequest(${target}, Property::k${property_kwh});
-      # At midnight reset power consumptions. And save offset for the next day.
       - seconds: 0
         minutes: 0
         hours: 0
         then:
           - lambda: |-
-              // set the current Wh value as offset for the next day and convert Wh to kWh
-              id(gOFFSET_${property_wh}) = id(${property_wh}).get_raw_state() * 0.001;
-          - sensor.template.publish:
-              id: ${sensor_name}
-              state: 0.0
+              const auto time = id(sntp_time).now();
+              if (!time.is_valid()) {
+                id(${sensor_name}_STATUS).publish_state("Uhrzeit nicht synchron");
+                return;
+              }
+              id(gENERGY_DATE_${sensor_name}) = static_cast<std::uint32_t>(time.year) * 10000U +
+                                               static_cast<std::uint32_t>(time.month) * 100U + time.day_of_month;
+              id(gDAILY_TOTAL_${sensor_name}) = 0U;
+              id(gMIDNIGHT_WITHOUT_BASELINE_${sensor_name}) = !id(gHAS_LAST_TOTAL_${sensor_name});
+              id(gDAY_ESTIMATED_${sensor_name}) = !id(gHAS_LAST_TOTAL_${sensor_name});
+              id(gRESET_SEEN_${sensor_name}) = false;
+              id(gHAS_WH_${sensor_name}) = false;
+              id(gHAS_KWH_${sensor_name}) = false;
+              id(gPAIR_COMPLETE_${sensor_name}) = true;
+              id(${sensor_name}).publish_state(0.0f);
+              if (id(gRESET_PENDING_${sensor_name})) {
+                id(${sensor_name}_STATUS).publish_state("Zaehler wird geprueft");
+              } else {
+                id(${sensor_name}_STATUS).publish_state(
+                    id(gHAS_LAST_TOTAL_${sensor_name}) ?
+                        (id(gRESET_SEEN_${sensor_name}) ? "Reset plausibel erkannt" : "Warte auf Messpaar") :
+                        "Tag unvollstaendig");
+              }

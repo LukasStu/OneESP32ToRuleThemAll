@@ -2,6 +2,7 @@ esphome:
   includes:
     - OneESP32ToRuleThemAll/src/callback_handler.h
     - OneESP32ToRuleThemAll/src/communication.h
+    - OneESP32ToRuleThemAll/src/daily_energy.h
     - OneESP32ToRuleThemAll/src/mapper.h
     - OneESP32ToRuleThemAll/src/mapper.cpp
     - OneESP32ToRuleThemAll/src/property.h
