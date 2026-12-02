@@ -186,3 +186,28 @@ Stiebel Eltron – Bedienungs- und Installationsanleitung Wärmepumpen-Manager W
 Stiebel Eltron – Installationsanleitung WPL ACS Classic.
 
 Die konkreten CAN-Property-Adressen der beschriebenen Messgrößen müssen separat anhand der Anlagenkommunikation verifiziert werden.
+
+## 9. Build und Tests
+
+- Vor einem Firmware-Build die relevante vollständige YAML-Konfiguration, das Board,
+  das Framework und die ESPHome-Version ermitteln. Die WPL13-Konfiguration
+  `yaml\esphome-web-42e010.yaml` verwendet `esp32dev` und `esp-idf`; daraus allein
+  nicht auf die tatsächlich eingesetzte Hardware schließen.
+- Board oder Framework für einen Test nicht stillschweigend austauschen. Eine
+  abweichende Testkonfiguration ausdrücklich als solche kennzeichnen und nicht als
+  erfolgreichen Build der unveränderten Konfiguration ausgeben.
+- Für Firmware-Änderungen die passende Konfiguration mit `esphome config` prüfen und
+  mit `esphome compile` vollständig bauen. Den Bootloader nicht ohne ausdrücklichen
+  Hinweis auslassen. Falls ein Schritt nicht möglich ist, die Einschränkung nennen.
+- Für lokale Tests stehen WSL, ein C++-Compiler und das über pipx installierte
+  ESPHome zur Verfügung. Die betroffenen C++-Tests in `tests` ausführen; für einen
+  Host-Build C++17 und die vorhandenen Test-Stubs verwenden.
+- Für Test-Builds bei Bedarf gültige Platzhalter-Secrets in einer temporären
+  Umgebung verwenden und anschließend bereinigen. Echte Secrets nicht ausgeben
+  oder ins Repository übernehmen. Firmware nicht ohne Freigabe flashen.
+- Die vollständige Build-Ausgabe einschließlich Warnungen erfassen und vor einer
+  Weitergabe von Secrets bereinigen. Warnungen mit betroffener Konfiguration und
+  Ursache berichten; nur nach einem Vergleich als bestehend oder neu einstufen.
+  Nicht behaupten, ein Build sei warnungsfrei, wenn die Ausgabe gefiltert wurde.
+- Im Ergebnis Konfiguration, Board, Framework, ESPHome-Version, Test- und
+  Build-Ergebnisse sowie nicht durchgeführte Hardware- oder Live-Tests nennen.
