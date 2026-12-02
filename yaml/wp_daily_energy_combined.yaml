@@ -2,6 +2,7 @@ defaults:
   icon: "mdi:lightning-bolt"
   accuracy_decimals: "2"
   target: "Kessel"
+  poll_minutes: "4/5"
 
 globals:
   - id: gRAW_KWH_${sensor_name}
@@ -60,7 +61,7 @@ globals:
 sensor:
   - platform: template
     name: ${property_wh}
-    id: ${property_wh}
+    id: ${sensor_name}_RAW_WH
     state_class: "measurement"
     accuracy_decimals: 3
     internal: true
@@ -114,7 +115,7 @@ esphome:
 
             const auto today = static_cast<std::uint32_t>(time.year) * 10000U +
                                static_cast<std::uint32_t>(time.month) * 100U + time.day_of_month;
-            const auto raw_wh = id(${property_wh}).get_raw_state();
+            const auto raw_wh = id(${sensor_name}_RAW_WH).get_raw_state();
             if (!is_valid_daily_wh_remainder(raw_wh)) {
               publish_status("Wh-Anteil ungueltig");
               ESP_LOGW("daily_energy", "${sensor_name}: TAG_WH is outside the expected 0-999 range");
@@ -204,7 +205,7 @@ esphome:
             if (id(gPAIR_COMPLETE_${sensor_name})) {
               return;
             }
-            id(${property_wh}).publish_state(value.get<std::uint16_t>());
+            id(${sensor_name}_RAW_WH).publish_state(value.get<std::uint16_t>());
             id(gHAS_WH_${sensor_name}) = true;
             process_pair();
           });
@@ -226,9 +227,8 @@ esphome:
 time:
   - platform: sntp
     on_time:
-      # Every hour, every 5 minutes starting at 4th minute.
       - seconds: 0
-        minutes: 4/5
+        minutes: ${poll_minutes}
         then:
           - lambda: |-
               if (!id(gPAIR_COMPLETE_${sensor_name})) {

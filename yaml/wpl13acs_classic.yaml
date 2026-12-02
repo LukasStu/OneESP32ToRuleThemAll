@@ -298,6 +298,11 @@ packages:
   WAERMEERTRAG_WW_TAG_SUMME_KWH:       !include { file: wp_daily_energy_combined.yaml, vars: { sensor_name: "WAERMEERTRAG_WW_TAG_SUMME_KWH"      , property_wh: "WAERMEERTRAG_WW_TAG_WH"          , property_kwh: "WAERMEERTRAG_WW_TAG_KWH"          , target: "Manager" }}
   WAERMEERTRAG_HEIZ_TAG_SUMME_KWH:     !include { file: wp_daily_energy_combined.yaml, vars: { sensor_name: "WAERMEERTRAG_HEIZ_TAG_SUMME_KWH"    , property_wh: "WAERMEERTRAG_HEIZ_TAG_WH"        , property_kwh: "WAERMEERTRAG_HEIZ_TAG_KWH"        , target: "Manager" }}
 
+  EL_AUFNAHMELEISTUNG_WW_SUMME_KWH_FAST:   !include { file: wp_daily_energy_combined.yaml, vars: { sensor_name: "EL_AUFNAHMELEISTUNG_WW_SUMME_KWH_FAST",   property_wh: "EL_AUFNAHMELEISTUNG_WW_TAG_WH",   property_kwh: "EL_AUFNAHMELEISTUNG_WW_TAG_KWH",   target: "IWS", poll_minutes: "*" }}
+  EL_AUFNAHMELEISTUNG_HEIZ_SUMME_KWH_FAST: !include { file: wp_daily_energy_combined.yaml, vars: { sensor_name: "EL_AUFNAHMELEISTUNG_HEIZ_SUMME_KWH_FAST", property_wh: "EL_AUFNAHMELEISTUNG_HEIZ_TAG_WH", property_kwh: "EL_AUFNAHMELEISTUNG_HEIZ_TAG_KWH", target: "IWS", poll_minutes: "*" }}
+  WAERMEERTRAG_WW_TAG_SUMME_KWH_FAST:      !include { file: wp_daily_energy_combined.yaml, vars: { sensor_name: "WAERMEERTRAG_WW_TAG_SUMME_KWH_FAST",      property_wh: "WAERMEERTRAG_WW_TAG_WH",          property_kwh: "WAERMEERTRAG_WW_TAG_KWH",          target: "IWS", poll_minutes: "*" }}
+  WAERMEERTRAG_HEIZ_TAG_SUMME_KWH_FAST:    !include { file: wp_daily_energy_combined.yaml, vars: { sensor_name: "WAERMEERTRAG_HEIZ_TAG_SUMME_KWH_FAST",    property_wh: "WAERMEERTRAG_HEIZ_TAG_WH",        property_kwh: "WAERMEERTRAG_HEIZ_TAG_KWH",        target: "IWS", poll_minutes: "*" }}
+
   HEATPUMP_DATETIME: !include { file: wp_datetime.yaml }
 
   ECOTEMPERATUR:             !include { file: wp_number.yaml, vars:  { property: "ECOTEMPERATUR", icon: "mdi:sun-thermometer", min: "15.0", max: "30.0", step: "0.1", unit: "°C", mode: "box" , target: "FET"}}
@@ -335,6 +340,10 @@ canbus:
         - lambda: |-
             ESP_LOGD("CAN", "Can message received with CANId 0x%04lx", can_id);
             const auto [property, value] = processCanMessage(x, can_id);
+            // The IWS also answers display requests; don't let those values update the ESP's polled sensors.
+            if (can_id == IWS.canId && !isResponseTo(x, ESPClient)) {
+              return;
+            }
             const auto canMember = getCanMemberByCanId(can_id);
             if(canMember) {
               auto callback = CallbackHandler::instance().getCallback(std::make_pair(canMember->get(),property));

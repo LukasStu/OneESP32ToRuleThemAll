@@ -26,12 +26,13 @@ static const CanMember ESPClient{ESPCLIENT_ID, "ESPClient"};
 static const CanMember Manager{MANAGER_ID, "Manager"};
 static const CanMember Kessel{KESSEL_ID, "Kessel"};
 static const CanMember Heizmodul{0x500, "Heizmodul"};
+static const CanMember IWS{0x514, "IWS"};
 static const CanMember HK1{HK1_ID, "HK1"};
 static const CanMember FET{FET_ID, "FET"};
 static const CanMember MFG{MUFG_ID, "MFG"};
 static const CanMember WPM{WPM_ID, "WPM"};
 
-static const std::vector<std::reference_wrapper<const CanMember>> canMembers{Kessel, Heizmodul, HK1, Manager,
+static const std::vector<std::reference_wrapper<const CanMember>> canMembers{Kessel, Heizmodul, IWS, HK1, Manager,
                                                                              ESPClient, FET, MFG, WPM};
 
 using Request = std::pair<const CanMember, const Property>;
@@ -96,6 +97,14 @@ bool isRequest(const std::vector<std::uint8_t>& msg) {
 bool isResponse(const std::vector<std::uint8_t>& msg) {
     const auto id{static_cast<std::uint16_t>(msg[1U] | (msg[0U] << 8U))};
     return getMessageType(id) == MessageType::Response;
+}
+
+bool isResponseTo(const std::vector<std::uint8_t>& msg, const CanMember& member) {
+    if (msg.size() < 7U || !isResponse(msg)) {
+        return false;
+    }
+    const auto payloadId{static_cast<std::uint16_t>(((msg[0U] & 0xfc) << 3U) | (msg[1U] & 0x3f))};
+    return payloadId == member.canId;
 }
 
 /**

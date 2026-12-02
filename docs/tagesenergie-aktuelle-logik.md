@@ -5,13 +5,25 @@ wertet je Zähler zwei CAN-Properties aus: `TAG_KWH` und `TAG_WH`. Bei der
 WPL 13 ACS Classic betrifft das Strom und Wärmeertrag, jeweils für Heizung
 und Warmwasser.
 
+Für die WPL 13 ACS Classic bleiben die bisherigen Zähler mit Abfrage beim
+Manager `0x480` im Fünf-Minuten-Takt erhalten. Vier zusätzliche Sensoren mit
+Suffix `_FAST` fragen dieselben Properties minütlich bei CAN-ID `0x514` ab.
+Im Log liefert `0x514` dem Display aktuellere Werte; direkte Antworten an den
+ESP sind noch nicht verifiziert. Nur Antworten an den ESP werden für die
+Fast-Zähler ausgewertet, nicht die Display-Antworten. Bleibt eine Antwort aus,
+meldet der jeweilige Status ein unvollständiges Messpaar.
+
+Die Fast-Zähler haben eigene gespeicherte Vergleichsstände und Statussensoren.
+Beim ersten Start wird der aktuelle WP-Stand als Tageswert geschätzt; daher
+können die absoluten Tageswerte von denen der bestehenden Sensoren abweichen.
+
 ## Abfragen und Tageswechsel
 
 ```mermaid
 flowchart TD
     BOOT["ESP startet"] --> RESTORE["Gespeicherten Tageswert,<br/>WP-Zählerstand und Datum wiederherstellen"]
     RESTORE --> POLL["Wh und kWh anfragen"]
-    TIMER["Alle fünf Minuten<br/>(Minute 4, 9, 14 usw.)"] --> CLEAR["Unvollständiges Paar melden;<br/>alte Teilantworten verwerfen"]
+    TIMER["Regelmäßige Abfrage<br/>(Manager: 5 min, Fast: 1 min)"] --> CLEAR["Unvollständiges Paar melden;<br/>alte Teilantworten verwerfen"]
     CLEAR --> POLL
     POLL --> WAIT{"Beide Antworten<br/>eingetroffen?"}
     WAIT -- Nein --> TIMER
@@ -86,9 +98,9 @@ flowchart TD
   falschen Verlauf vortäuschen. Die Prüfung reduziert das Risiko, kann aber
   ohne Transaktionskennung oder atomare Messung keinen falschen Messwert
   vollständig ausschließen.
-- Die WP aktualisiert die Tageszähler im vorhandenen Log teilweise nur
-  stündlich. Die tatsächliche Energie kann deshalb nicht minutengenau den
-  Tagen zugeordnet werden.
+- Der Manager aktualisiert die Tageszähler im vorhandenen Log teilweise nur
+  stündlich. Bei `0x514` wurden aktuellere Werte beobachtet; deren Abfrage durch
+  den ESP und die Zuordnung an Tagesgrenzen sind noch nicht live verifiziert.
 - Wh- und kWh-Antworten sind keine atomare Momentaufnahme. Sehr verspätete
   CAN-Antworten können einem späteren Abfrageintervall zugeordnet werden.
 - Der Wh-Anteil wird auf den Bereich 0 bis 999 geprüft. Werte außerhalb dieses
