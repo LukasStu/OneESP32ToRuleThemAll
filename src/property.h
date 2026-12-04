@@ -136,8 +136,8 @@ struct Property : public detail::Property {
     PROPERTY(VD_KUEHLEN, 0x07ff, Type::et_default);
     PROPERTY(VD_WW_BETRIEB, 0x0802, Type::et_default);
     PROPERTY(VD_ABTAUEN, 0x0808, Type::et_default);
-    PROPERTY(VERDICHTER_STARTS_K, 0x4ef0);
-    PROPERTY(VERDICHTER_STARTS, 0x4ef1);
+    PROPERTY(VERDICHTER_STARTS_K, 0x071c);
+    PROPERTY(VERDICHTER_STARTS, 0x071d);
     PROPERTY(LUEFTERDREHZAHL_C281, 0xc281);  // Fan assignment unconfirmed.
     PROPERTY(LUEFTERDREHZAHL_C283, 0xc283);  // Fan assignment unconfirmed.
 

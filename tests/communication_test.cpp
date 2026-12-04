@@ -124,4 +124,21 @@ int main() {
     assert(test_canbus.sent_data.back() == (std::vector<std::uint8_t>{
         static_cast<std::uint8_t>(Manager.getReadId() >> 8U), static_cast<std::uint8_t>(Manager.getReadId()),
         0xfa, 0x4e, 0x6a, 0x00, 0x00}));
+
+    requestData(IWS, Property::kVERDICHTER_STARTS_K);
+    assert(test_canbus.sent_data.back() == (std::vector<std::uint8_t>{
+        static_cast<std::uint8_t>(IWS.getReadId() >> 8U), static_cast<std::uint8_t>(IWS.getReadId()),
+        0xfa, 0x07, 0x1c, 0x00, 0x00}));
+    requestData(IWS, Property::kVERDICHTER_STARTS);
+    assert(test_canbus.sent_data.back() == (std::vector<std::uint8_t>{
+        static_cast<std::uint8_t>(IWS.getReadId() >> 8U), static_cast<std::uint8_t>(IWS.getReadId()),
+        0xfa, 0x07, 0x1d, 0x00, 0x00}));
+
+    const std::vector<std::uint8_t> startsThousands{0xd2, 0x22, 0xfa, 0x07, 0x1c, 0x00, 0x0a};
+    const std::vector<std::uint8_t> startsRemainder{0xd2, 0x22, 0xfa, 0x07, 0x1d, 0x01, 0x56};
+    const auto [thousandsProperty, thousandsValue] = processCanMessage(startsThousands, IWS.canId);
+    const auto [remainderProperty, remainderValue] = processCanMessage(startsRemainder, IWS.canId);
+    assert(thousandsProperty.id == Property::kVERDICHTER_STARTS_K.id);
+    assert(remainderProperty.id == Property::kVERDICHTER_STARTS.id);
+    assert(thousandsValue.get<std::uint16_t>() * 1000 + remainderValue.get<std::uint16_t>() == 10342);
 }
