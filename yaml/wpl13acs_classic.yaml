@@ -232,12 +232,12 @@ packages:
   # PASSIVKUEHLVENTIL_KUEHLEN: !include { file: wp_binary.yaml, vars: { name: "PASSIVKUEHLVENTIL_KUEHLEN" }}
 
   ## Info->Anlage->Raumtemperatur
-  RAUMISTTEMP:                !include { file: wp_temperature.yaml, vars: { property: "RAUMISTTEMP", display_name: "Isttemperatur FEK", update_interval: $interval_medium , target: "FET"  }}
-  RAUMEINFLUSS:               !include { file: wp_generic.yaml, vars: { property: "RAUMEINFLUSS", display_name: "Raumeinfluss", update_interval: $interval_medium, icon: "mdi:home-thermometer", target: "FET" }}
-  SOLLTEMP_FEK:               !include { file: wp_temperature.yaml, vars: { property: "SOLLTEMP_FEK", display_name: "Solltemperatur FEK", update_interval: $interval_medium, target: "Manager" }}
-  RAUMFEUCHTE:                !include { file: wp_generic.yaml,     vars: { property: "RAUMFEUCHTE", display_name: "Raumfeuchte", update_interval: $interval_medium, unit: "%", icon: "mdi:water-percent", accuracy_decimals: "1", target: "FET"  }}
-  TAUPUNKTTEMP_KESSEL:        !include { file: wp_temperature.yaml, vars: { property: "TAUPUNKTTEMP_KESSEL", display_name: "Taupunkttemperatur", update_interval: $interval_medium, target: "Kessel" }}
-  STEIGUNG_HK1:               !include { file: wp_generic.yaml, vars: { property: "STEIGUNG_HK1", display_name: "Steigung Heizkurve", update_interval: $interval_medium, icon: "mdi:chart-line", accuracy_decimals: "2", target: "FET" }}
+  RAUMISTTEMP:                !include { file: wp_temperature.yaml, vars: { property: "RAUMISTTEMP", display_name: "Isttemperatur FEK", update_interval: $interval_fast , target: "FET"  }}
+  RAUMEINFLUSS:               !include { file: wp_generic.yaml, vars: { property: "RAUMEINFLUSS", display_name: "Raumeinfluss", update_interval: $interval_fast, icon: "mdi:home-thermometer", target: "FET" }}
+  SOLLTEMP_FEK:               !include { file: wp_temperature.yaml, vars: { property: "SOLLTEMP_FEK", display_name: "Solltemperatur FEK", update_interval: $interval_fast, target: "Manager" }}
+  RAUMFEUCHTE:                !include { file: wp_generic.yaml,     vars: { property: "RAUMFEUCHTE", display_name: "Raumfeuchte", update_interval: $interval_fast, unit: "%", icon: "mdi:water-percent", accuracy_decimals: "1", target: "FET"  }}
+  TAUPUNKTTEMP_KESSEL:        !include { file: wp_temperature.yaml, vars: { property: "TAUPUNKTTEMP_KESSEL", display_name: "Taupunkttemperatur", update_interval: $interval_fast, target: "Kessel" }}
+  STEIGUNG_HK1:               !include { file: wp_generic.yaml, vars: { property: "STEIGUNG_HK1", display_name: "Steigung Heizkurve", update_interval: $interval_fast, icon: "mdi:chart-line", accuracy_decimals: "2", target: "FET" }}
 
   ## Info->Anlage->Heizung
   # Außentemperatur
