@@ -265,7 +265,7 @@ packages:
   PUFFERISTTEMPERATUR:        !include { file: wp_temperature.yaml, vars: { property: "PUFFERISTTEMPERATUR", display_name: "Puffertemperatur" }}
   PUFFERSOLLTEMP:             !include { file: wp_temperature.yaml, vars: { property: "PUFFERSOLLTEMP", display_name: "Puffersolltemperatur" }}
   HEIZUNGSDRUCK_WPL:          !include { file: wp_generic.yaml,     vars: { property: "HEIZUNGSDRUCK_WPL"     , display_name: "Heizungsdruck", update_interval: $interval_very_fast, unit: "bar", icon: "mdi:gauge", accuracy_decimals: "2", target: "Kessel" }}
-  VOLUMENSTROM_WPL:           !include { file: wp_generic.yaml,     vars: { property: "VOLUMENSTROM_WPL"      , display_name: "Volumenstrom", update_interval: $interval_slow, unit: "l/min", icon: "mdi:flow"           , accuracy_decimals: "2", target: "Kessel"  }}
+  VOLUMENSTROM_WPL:           !include { file: wp_generic.yaml,     vars: { property: "VOLUMENSTROM_WPL"      , display_name: "Volumenstrom", update_interval: $interval_fast, unit: "l/min", icon: "mdi:flow"           , accuracy_decimals: "2", target: "Kessel"  }}
   ANLAGENFROST:               !include { file: wp_temperature.yaml, vars: { property: "ANLAGENFROST", display_name: "Anlagenfrost" }}
   
   SPEICHERISTTEMP:            !include { file: wp_temperature.yaml, vars: { property: "SPEICHERISTTEMP", display_name: "Warmwasser Isttemperatur", update_interval: $interval_fast }}
