@@ -262,8 +262,8 @@ packages:
   RUECKLAUFTEMP_WP:           !include { file: wp_temperature.yaml, vars: { property: "RUECKLAUFTEMP_WP", display_name: "Rücklauftemperatur WP", update_interval: $interval_fast, target: "Kessel" }}
   VORLAUFTEMP_06A2:           !include { file: wp_temperature.yaml, vars: { property: "VORLAUFTEMP_06A2", display_name: "Vorlaufisttemperatur", update_interval: $interval_fast, target: "Kessel" }}
   RUECKLAUFISTTEMP:           !include { file: wp_temperature.yaml, vars: { property: "RUECKLAUFISTTEMP"   , display_name: "Rücklaufisttemperatur", update_interval: $interval_fast , target: "Kessel" }}
-  PUFFERISTTEMPERATUR:        !include { file: wp_temperature.yaml, vars: { property: "PUFFERISTTEMPERATUR", display_name: "Puffertemperatur" }}
-  PUFFERSOLLTEMP:             !include { file: wp_temperature.yaml, vars: { property: "PUFFERSOLLTEMP", display_name: "Puffersolltemperatur" }}
+  PUFFERISTTEMPERATUR:        !include { file: wp_temperature.yaml, vars: { property: "PUFFERISTTEMPERATUR", display_name: "Puffertemperatur", update_interval: $interval_fast}}
+  PUFFERSOLLTEMP:             !include { file: wp_temperature.yaml, vars: { property: "PUFFERSOLLTEMP", display_name: "Puffersolltemperatur", update_interval: $interval_fast}}
   HEIZUNGSDRUCK_WPL:          !include { file: wp_generic.yaml,     vars: { property: "HEIZUNGSDRUCK_WPL"     , display_name: "Heizungsdruck", update_interval: $interval_very_fast, unit: "bar", icon: "mdi:gauge", accuracy_decimals: "2", target: "Kessel" }}
   VOLUMENSTROM_WPL:           !include { file: wp_generic.yaml,     vars: { property: "VOLUMENSTROM_WPL"      , display_name: "Volumenstrom", update_interval: $interval_fast, unit: "l/min", icon: "mdi:flow"           , accuracy_decimals: "2", target: "Kessel"  }}
   ANLAGENFROST:               !include { file: wp_temperature.yaml, vars: { property: "ANLAGENFROST", display_name: "Anlagenfrost" }}
