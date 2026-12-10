@@ -255,7 +255,7 @@ packages:
   # Volumenstrom
   # Anlagenfrost
 
-  AUSSENTEMP:                 !include { file: wp_temperature.yaml, vars: { property: "AUSSENTEMP", display_name: "Außentemperatur", update_interval: $interval_medium, target: "Kessel" }}
+  AUSSENTEMP:                 !include { file: wp_temperature.yaml, vars: { property: "AUSSENTEMP", display_name: "Außentemperatur", update_interval: $interval_fast, target: "Kessel" }}
   SOLLTEMP_HK1:               !include { file: wp_temperature.yaml, vars: { property: "SOLLTEMP_HK1", display_name: "Solltemperatur HK1", update_interval: $interval_fast, target: "Heizmodul" }}
   VORLAUFISTTEMP:             !include { file: wp_temperature.yaml, vars: { property: "VORLAUFISTTEMP"     , display_name: "Vorlaufisttemperatur WP", update_interval: $interval_fast, target: "MFG"  }}
   VORLAUFISTTEMP_NHZ:         !include { file: wp_temperature.yaml, vars: { property: "VORLAUFISTTEMP_NHZ"  , display_name: "Vorlaufisttemperatur NHZ", update_interval: $interval_fast, target: "MFG"  }}
@@ -268,25 +268,25 @@ packages:
   VOLUMENSTROM_WPL:           !include { file: wp_generic.yaml,     vars: { property: "VOLUMENSTROM_WPL"      , display_name: "Volumenstrom", update_interval: $interval_slow, unit: "l/min", icon: "mdi:flow"           , accuracy_decimals: "2", target: "Kessel"  }}
   ANLAGENFROST:               !include { file: wp_temperature.yaml, vars: { property: "ANLAGENFROST", display_name: "Anlagenfrost" }}
   
-  SPEICHERISTTEMP:            !include { file: wp_temperature.yaml, vars: { property: "SPEICHERISTTEMP", display_name: "Warmwasser Isttemperatur", update_interval: $interval_medium }}
-  SPEICHERSOLLTEMP:           !include { file: wp_temperature.yaml, vars: { property: "SPEICHERSOLLTEMP", display_name: "Warmwasser Solltemperatur", update_interval: $interval_medium, target: "Kessel" }}
+  SPEICHERISTTEMP:            !include { file: wp_temperature.yaml, vars: { property: "SPEICHERISTTEMP", display_name: "Warmwasser Isttemperatur", update_interval: $interval_fast }}
+  SPEICHERSOLLTEMP:           !include { file: wp_temperature.yaml, vars: { property: "SPEICHERSOLLTEMP", display_name: "Warmwasser Solltemperatur", update_interval: $interval_fast, target: "Kessel" }}
   
   BIVALENZTEMPERATUR_HZG_KESSEL: !include { file: wp_temperature.yaml, vars: { property: "BIVALENZTEMPERATUR_HZG", name_suffix: "_KESSEL", display_name: "Bivalenztemperatur HZG", target: "Kessel" }}
   BIVALENZTEMPERATUR_WW_KESSEL:  !include { file: wp_temperature.yaml, vars: { property: "BIVALENZTEMPERATUR_WW", name_suffix: "_KESSEL", display_name: "Bivalenztemperatur WW", target: "Kessel" }}
   EINSATZGRENZE_HZG:          !include { file: wp_temperature.yaml, vars: { property: "EINSATZGRENZE_HZG", display_name: "Einsatzgrenze HZG", target: "Kessel" }}
   EINSATZGRENZE_WW:           !include { file: wp_temperature.yaml, vars: { property: "EINSATZGRENZE_WW", display_name: "Einsatzgrenze WW", target: "Kessel" }}
    
-  STATUS_4E5E:                !include { file: wp_generic.yaml,     vars: { property: "STATUS_4E5E", update_interval: $interval_medium, target: "Manager" }}
-  STATUS_4E6A:                !include { file: wp_generic.yaml,     vars: { property: "STATUS_4E6A", update_interval: $interval_medium, target: "Manager" }}
-  STATUS_4E7E:                !include { file: wp_generic.yaml,     vars: { property: "STATUS_4E7E", update_interval: $interval_medium, target: "Manager" }}
-  STATUS_0692:                !include { file: wp_generic.yaml,     vars: { property: "STATUS_0692", update_interval: $interval_medium, target: "Manager" }}
-  DRUCK_HOCHDRUCK:            !include { file: wp_generic.yaml, vars: { property: "DRUCK_HOCHDRUCK", display_name: "Druck Hochdruck", update_interval: $interval_medium, unit: "bar", icon: "mdi:gauge", accuracy_decimals: "2", scaler: "0.1", target: "Heizmodul" }}
-  DRUCK_NIEDERDRUCK:          !include { file: wp_generic.yaml, vars: { property: "DRUCK_NIEDERDRUCK", display_name: "Druck Niederdruck", update_interval: $interval_medium, unit: "bar", icon: "mdi:gauge", accuracy_decimals: "2", scaler: "0.1", target: "Heizmodul" }}
-  ISTDREHZAHL_VERDICHTER_063D: !include { file: wp_generic.yaml, vars: { property: "ISTDREHZAHL_VERDICHTER_063D", display_name: "Istdrehzahl Verdichter", update_interval: $interval_medium, unit: "Hz", icon: "mdi:counter", target: "Heizmodul" }}
-  LUEFTERDREHZAHL_C281:      !include { file: wp_generic.yaml, vars: { property: "LUEFTERDREHZAHL_C281", display_name: "Lüfterdrehzahl 0xC281", update_interval: $interval_medium, unit: "Hz", icon: "mdi:fan", target: "Heizmodul" }}
-  LUEFTERDREHZAHL_C283:      !include { file: wp_generic.yaml, vars: { property: "LUEFTERDREHZAHL_C283", display_name: "Lüfterdrehzahl 0xC283", update_interval: $interval_medium, unit: "Hz", icon: "mdi:fan", target: "Heizmodul" }}
-  STROM_INVERTER:             !include { file: wp_generic.yaml,     vars: { property: "STROM_INVERTER"        , update_interval: $interval_medium, unit: "A"    , target: "Heizmodul"        , accuracy_decimals: "1"  }}
-  SPANNUNG_INVERTER:          !include { file: wp_generic.yaml,     vars: { property: "SPANNUNG_INVERTER"     , update_interval: $interval_medium, unit: "V"    , target: "Heizmodul"        , accuracy_decimals: "1"  }}
+  STATUS_4E5E:                !include { file: wp_generic.yaml,     vars: { property: "STATUS_4E5E", update_interval: $interval_fast, target: "Manager" }}
+  STATUS_4E6A:                !include { file: wp_generic.yaml,     vars: { property: "STATUS_4E6A", update_interval: $interval_fast, target: "Manager" }}
+  STATUS_4E7E:                !include { file: wp_generic.yaml,     vars: { property: "STATUS_4E7E", update_interval: $interval_fast, target: "Manager" }}
+  STATUS_0692:                !include { file: wp_generic.yaml,     vars: { property: "STATUS_0692", update_interval: $interval_fast, target: "Manager" }}
+  DRUCK_HOCHDRUCK:            !include { file: wp_generic.yaml, vars: { property: "DRUCK_HOCHDRUCK", display_name: "Druck Hochdruck", update_interval: $interval_fast, unit: "bar", icon: "mdi:gauge", accuracy_decimals: "2", scaler: "0.1", target: "Heizmodul" }}
+  DRUCK_NIEDERDRUCK:          !include { file: wp_generic.yaml, vars: { property: "DRUCK_NIEDERDRUCK", display_name: "Druck Niederdruck", update_interval: $interval_fast, unit: "bar", icon: "mdi:gauge", accuracy_decimals: "2", scaler: "0.1", target: "Heizmodul" }}
+  ISTDREHZAHL_VERDICHTER_063D: !include { file: wp_generic.yaml, vars: { property: "ISTDREHZAHL_VERDICHTER_063D", display_name: "Istdrehzahl Verdichter", update_interval: $interval_fast, unit: "Hz", icon: "mdi:counter", target: "Heizmodul" }}
+  LUEFTERDREHZAHL_C281:      !include { file: wp_generic.yaml, vars: { property: "LUEFTERDREHZAHL_C281", display_name: "Lüfterdrehzahl 0xC281", update_interval: $interval_fast, unit: "Hz", icon: "mdi:fan", target: "Heizmodul" }}
+  LUEFTERDREHZAHL_C283:      !include { file: wp_generic.yaml, vars: { property: "LUEFTERDREHZAHL_C283", display_name: "Lüfterdrehzahl 0xC283", update_interval: $interval_fast, unit: "Hz", icon: "mdi:fan", target: "Heizmodul" }}
+  STROM_INVERTER:             !include { file: wp_generic.yaml,     vars: { property: "STROM_INVERTER"        , update_interval: $interval_fast, unit: "A"    , target: "Heizmodul"        , accuracy_decimals: "1"  }}
+  SPANNUNG_INVERTER:          !include { file: wp_generic.yaml,     vars: { property: "SPANNUNG_INVERTER"     , update_interval: $interval_fast, unit: "V"    , target: "Heizmodul"        , accuracy_decimals: "1"  }}
 
   VERDICHTER_STARTS:            !include { file: wp_generic_combined.yaml, vars: { sensor_name: "VERDICHTER_STARTS"           , scaled_property: "VERDICHTER_STARTS_K"       , property: "VERDICHTER_STARTS"         , unit: ""   , accuracy_decimals: "0", scaler: "1000", icon: "mdi:counter" , target: "IWS" }}
  
@@ -305,14 +305,14 @@ packages:
   KOMFORTTEMPERATUR_WW:      !include { file: wp_number.yaml, vars:  { property: "KOMFORTTEMPERATUR_WW", icon: "mdi:sun-thermometer", min: "15.0", max: "80.0", step: "0.1", unit: "°C", mode: "box" , target: "Manager"}}
   ECOTEMPERATUR_WW:          !include { file: wp_number.yaml, vars:  { property: "ECOTEMPERATUR_WW", icon: "mdi:sun-thermometer", min: "15.0", max: "80.0", step: "0.1", unit: "°C", mode: "box" , target: "Manager"}}
 
-  T_01:                      !include { file: wp_temperature.yaml, vars: { property: "T_01" , update_interval: $interval_medium, target: "MFG"  }}
-  T_02:                      !include { file: wp_temperature.yaml, vars: { property: "T_02" , update_interval: $interval_medium, target: "MFG"  }}
-  T_03:                      !include { file: wp_temperature.yaml, vars: { property: "T_03" , update_interval: $interval_medium, target: "Kessel"  }}
-  T_04:                      !include { file: wp_temperature.yaml, vars: { property: "T_04" , update_interval: $interval_medium, target: "MFG"  }}
-  T_06:                      !include { file: wp_temperature.yaml, vars: { property: "T_06", display_name: "T_06", update_interval: $interval_medium, target: "Heizmodul" }}
-  VD_HEIZBETRIEB:                      !include { file: wp_generic.yaml,      vars: { property: "VD_HEIZBETRIEB"                  , update_interval: $interval_medium, unit: "h"    , icon: "mdi:clock-outline" , accuracy_decimals: "0", target: "Manager"  }}
-  VD_KUEHLEN:                           !include { file: wp_generic.yaml,      vars: { property: "VD_KUEHLEN", display_name: "Verdichterstunden Kühlen", update_interval: $interval_medium, unit: "h", icon: "mdi:clock-outline", accuracy_decimals: "0", target: "Manager" }}
-  VD_WW_BETRIEB:                       !include { file: wp_generic.yaml,      vars: { property: "VD_WW_BETRIEB"                    , update_interval: $interval_medium, unit: "h"    , icon: "mdi:clock-outline" , accuracy_decimals: "0", target: "Manager"  }}
+  T_01:                      !include { file: wp_temperature.yaml, vars: { property: "T_01" , update_interval: $interval_fast, target: "MFG"  }}
+  T_02:                      !include { file: wp_temperature.yaml, vars: { property: "T_02" , update_interval: $interval_fast, target: "MFG"  }}
+  T_03:                      !include { file: wp_temperature.yaml, vars: { property: "T_03" , update_interval: $interval_fast, target: "Kessel"  }}
+  T_04:                      !include { file: wp_temperature.yaml, vars: { property: "T_04" , update_interval: $interval_fast, target: "MFG"  }}
+  T_06:                      !include { file: wp_temperature.yaml, vars: { property: "T_06", display_name: "T_06", update_interval: $interval_fast, target: "Heizmodul" }}
+  VD_HEIZBETRIEB:                      !include { file: wp_generic.yaml,      vars: { property: "VD_HEIZBETRIEB"                  , update_interval: $interval_fast, unit: "h"    , icon: "mdi:clock-outline" , accuracy_decimals: "0", target: "Manager"  }}
+  VD_KUEHLEN:                           !include { file: wp_generic.yaml,      vars: { property: "VD_KUEHLEN", display_name: "Verdichterstunden Kühlen", update_interval: $interval_fast, unit: "h", icon: "mdi:clock-outline", accuracy_decimals: "0", target: "Manager" }}
+  VD_WW_BETRIEB:                       !include { file: wp_generic.yaml,      vars: { property: "VD_WW_BETRIEB"                    , update_interval: $interval_fast, unit: "h"    , icon: "mdi:clock-outline" , accuracy_decimals: "0", target: "Manager"  }}
 
   BIVALENZTEMPERATUR_HZG:   !include { file: wp_number.yaml, vars:  { property: "BIVALENZTEMPERATUR_HZG", icon: "mdi:sun-thermometer", min: "-30.0", max: "50.0", step: "0.1", unit: "°C", mode: "box" , target: "Manager"}}
   BIVALENZTEMPERATUR_WW:    !include { file: wp_number.yaml, vars:  { property: "BIVALENZTEMPERATUR_WW", icon: "mdi:sun-thermometer", min: "-30.0", max: "50.0", step: "0.1", unit: "°C", mode: "box" , target: "Manager"}}
