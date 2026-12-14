@@ -264,9 +264,9 @@ packages:
   RUECKLAUFISTTEMP:           !include { file: wp_temperature.yaml, vars: { property: "RUECKLAUFISTTEMP"   , display_name: "Rücklaufisttemperatur", update_interval: $interval_fast , target: "Kessel" }}
   PUFFERISTTEMPERATUR:        !include { file: wp_temperature.yaml, vars: { property: "PUFFERISTTEMPERATUR", display_name: "Puffertemperatur", update_interval: $interval_fast}}
   PUFFERSOLLTEMP:             !include { file: wp_temperature.yaml, vars: { property: "PUFFERSOLLTEMP", display_name: "Puffersolltemperatur", update_interval: $interval_fast}}
-  HEIZUNGSDRUCK_WPL:          !include { file: wp_generic.yaml,     vars: { property: "HEIZUNGSDRUCK_WPL"     , display_name: "Heizungsdruck", update_interval: $interval_very_fast, unit: "bar", icon: "mdi:gauge", accuracy_decimals: "2", target: "Kessel" }}
+  HEIZUNGSDRUCK_WPL:          !include { file: wp_generic.yaml,     vars: { property: "HEIZUNGSDRUCK_WPL"     , display_name: "Heizungsdruck", update_interval: $interval_fast, unit: "bar", icon: "mdi:gauge", accuracy_decimals: "2", target: "Kessel" }}
   VOLUMENSTROM_WPL:           !include { file: wp_generic.yaml,     vars: { property: "VOLUMENSTROM_WPL"      , display_name: "Volumenstrom", update_interval: $interval_fast, unit: "l/min", icon: "mdi:flow"           , accuracy_decimals: "2", target: "Kessel"  }}
-  ANLAGENFROST:               !include { file: wp_temperature.yaml, vars: { property: "ANLAGENFROST", display_name: "Anlagenfrost" }}
+  ANLAGENFROST:               !include { file: wp_temperature.yaml, vars: { property: "ANLAGENFROST", display_name: "Anlagenfrost", update_interval: $interval_fast }}
   
   SPEICHERISTTEMP:            !include { file: wp_temperature.yaml, vars: { property: "SPEICHERISTTEMP", display_name: "Warmwasser Isttemperatur", update_interval: $interval_fast }}
   SPEICHERSOLLTEMP:           !include { file: wp_temperature.yaml, vars: { property: "SPEICHERSOLLTEMP", display_name: "Warmwasser Solltemperatur", update_interval: $interval_fast, target: "Kessel" }}
@@ -288,10 +288,10 @@ packages:
   STROM_INVERTER:             !include { file: wp_generic.yaml,     vars: { property: "STROM_INVERTER"        , update_interval: $interval_fast, unit: "A"    , target: "Heizmodul"        , accuracy_decimals: "1"  }}
   SPANNUNG_INVERTER:          !include { file: wp_generic.yaml,     vars: { property: "SPANNUNG_INVERTER"     , update_interval: $interval_fast, unit: "V"    , target: "Heizmodul"        , accuracy_decimals: "1"  }}
 
-  VERDICHTER_STARTS:            !include { file: wp_generic_combined.yaml, vars: { sensor_name: "VERDICHTER_STARTS"           , scaled_property: "VERDICHTER_STARTS_K"       , property: "VERDICHTER_STARTS"         , unit: ""   , accuracy_decimals: "0", scaler: "1000", icon: "mdi:counter" , target: "IWS" }}
+  VERDICHTER_STARTS:            !include { file: wp_generic_combined.yaml, vars: { sensor_name: "VERDICHTER_STARTS"           , scaled_property: "VERDICHTER_STARTS_K"       , property: "VERDICHTER_STARTS"         , unit: ""   , accuracy_decimals: "0", scaler: "1000", icon: "mdi:counter" , update_interval: $interval_fast, target: "IWS" }}
  
-  WAERMEERTRAG_WW_SUMME_MWH:    !include { file: wp_generic_combined.yaml, vars: { sensor_name: "WAERMEERTRAG_WW_SUMME_MWH"   , scaled_property: "WAERMEERTRAG_WW_SUM_KWH"   , property: "WAERMEERTRAG_WW_SUM_MWH"   , unit: "MWh", accuracy_decimals: "3", icon: "mdi:fire" , target: "Manager"  }}
-  WAERMEERTRAG_HEIZ_SUMME_MWH:  !include { file: wp_generic_combined.yaml, vars: { sensor_name: "WAERMEERTRAG_HEIZ_SUMME_MWH" , scaled_property: "WAERMEERTRAG_HEIZ_SUM_KWH" , property: "WAERMEERTRAG_HEIZ_SUM_MWH" , unit: "MWh", accuracy_decimals: "3", icon: "mdi:fire" , target: "Manager"  }}
+  WAERMEERTRAG_WW_SUMME_MWH:    !include { file: wp_generic_combined.yaml, vars: { sensor_name: "WAERMEERTRAG_WW_SUMME_MWH"   , scaled_property: "WAERMEERTRAG_WW_SUM_KWH"   , property: "WAERMEERTRAG_WW_SUM_MWH"   , unit: "MWh", accuracy_decimals: "3", icon: "mdi:fire" , update_interval: $interval_fast, target: "Manager"  }}
+  WAERMEERTRAG_HEIZ_SUMME_MWH:  !include { file: wp_generic_combined.yaml, vars: { sensor_name: "WAERMEERTRAG_HEIZ_SUMME_MWH" , scaled_property: "WAERMEERTRAG_HEIZ_SUM_KWH" , property: "WAERMEERTRAG_HEIZ_SUM_MWH" , unit: "MWh", accuracy_decimals: "3", icon: "mdi:fire" , update_interval: $interval_fast, target: "Manager"  }}
 
   EL_AUFNAHMELEISTUNG_WW_SUMME_KWH:    !include { file: wp_daily_energy_combined.yaml, vars: { sensor_name: "EL_AUFNAHMELEISTUNG_WW_SUMME_KWH"   , property_wh: "EL_AUFNAHMELEISTUNG_WW_TAG_WH"   , property_kwh: "EL_AUFNAHMELEISTUNG_WW_TAG_KWH"   , target: "IWS" }}
   EL_AUFNAHMELEISTUNG_HEIZ_SUMME_KWH:  !include { file: wp_daily_energy_combined.yaml, vars: { sensor_name: "EL_AUFNAHMELEISTUNG_HEIZ_SUMME_KWH" , property_wh: "EL_AUFNAHMELEISTUNG_HEIZ_TAG_WH" , property_kwh: "EL_AUFNAHMELEISTUNG_HEIZ_TAG_KWH" , target: "IWS" }}
