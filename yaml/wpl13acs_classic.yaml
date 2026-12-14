@@ -275,11 +275,9 @@ packages:
   BIVALENZTEMPERATUR_WW_KESSEL:  !include { file: wp_temperature.yaml, vars: { property: "BIVALENZTEMPERATUR_WW", name_suffix: "_KESSEL", display_name: "Bivalenztemperatur WW", target: "Kessel" }}
   EINSATZGRENZE_HZG:          !include { file: wp_temperature.yaml, vars: { property: "EINSATZGRENZE_HZG", display_name: "Einsatzgrenze HZG", target: "Kessel" }}
   EINSATZGRENZE_WW:           !include { file: wp_temperature.yaml, vars: { property: "EINSATZGRENZE_WW", display_name: "Einsatzgrenze WW", target: "Kessel" }}
-   
-  STATUS_4E5E:                !include { file: wp_generic.yaml,     vars: { property: "STATUS_4E5E", update_interval: $interval_fast, target: "Manager" }}
+
   STATUS_4E6A:                !include { file: wp_generic.yaml,     vars: { property: "STATUS_4E6A", update_interval: $interval_fast, target: "Manager" }}
-  STATUS_4E7E:                !include { file: wp_generic.yaml,     vars: { property: "STATUS_4E7E", update_interval: $interval_fast, target: "Manager" }}
-  STATUS_0692:                !include { file: wp_generic.yaml,     vars: { property: "STATUS_0692", update_interval: $interval_fast, target: "Manager" }}
+
   DRUCK_HOCHDRUCK:            !include { file: wp_generic.yaml, vars: { property: "DRUCK_HOCHDRUCK", display_name: "Druck Hochdruck", update_interval: $interval_fast, unit: "bar", icon: "mdi:gauge", accuracy_decimals: "2", scaler: "0.1", target: "Heizmodul" }}
   DRUCK_NIEDERDRUCK:          !include { file: wp_generic.yaml, vars: { property: "DRUCK_NIEDERDRUCK", display_name: "Druck Niederdruck", update_interval: $interval_fast, unit: "bar", icon: "mdi:gauge", accuracy_decimals: "2", scaler: "0.1", target: "Heizmodul" }}
   ISTDREHZAHL_VERDICHTER_063D: !include { file: wp_generic.yaml, vars: { property: "ISTDREHZAHL_VERDICHTER_063D", display_name: "Istdrehzahl Verdichter", update_interval: $interval_fast, unit: "Hz", icon: "mdi:counter", target: "Heizmodul" }}
