@@ -56,6 +56,13 @@ esphome:
             id(STATUS_4E6A_ABTAUEN).publish_state((status & 0x0008U) != 0U);
           });
 
+          CallbackHandler::instance().addCallback(std::make_pair(Manager,Property::kSTATUS_4E5E),[](const SimpleVariant& value){
+            const auto status{static_cast<std::uint16_t>(value)};
+            // Bit 0 is an observed but unverified heating-circuit pump mapping.
+            id(HEIZKREISPUMPE).publish_state((status & 0x0001U) != 0U);
+            id(SPEICHERLADEPUMPE).publish_state((status & 0x0100U) != 0U);
+          });
+
 substitutions:
   espclient_can_id: "0x6a2"
   manager_can_id: "0x480"
@@ -137,6 +144,10 @@ interval:
     then:
       - lambda: |-
           processNextTransmission();
+  - interval: 1min
+    then:
+      - lambda: |-
+          queueRequest(Manager, Property::kSTATUS_4E5E);
 
 #########################################
 #                                       #
@@ -215,8 +226,8 @@ text_sensor:
 #                                       #
 #########################################
 packages:
-  # HEIZKREISPUMPE_1:          !include { file: wp_binary.yaml, vars: { name: "HEIZKREISPUMPE_1" }}
-  # PUFFERLADEPUMPE_1:         !include { file: wp_binary.yaml, vars: { name: "PUFFERLADEPUMPE_1" }}
+  HEIZKREISPUMPE:             !include { file: wp_binary.yaml, vars: { name: "HEIZKREISPUMPE" }}
+  SPEICHERLADEPUMPE:          !include { file: wp_binary.yaml, vars: { name: "SPEICHERLADEPUMPE" }}
   # QUELLENPUMPE:              !include { file: wp_binary.yaml, vars: { name: "QUELLENPUMPE" }}
   # STOERAUSGANG:              !include { file: wp_binary.yaml, vars: { name: "STOERAUSGANG" }}
   # NHZ_1:                     !include { file: wp_binary.yaml, vars: { name: "NHZ_1" }}
