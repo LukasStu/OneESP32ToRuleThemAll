@@ -73,6 +73,13 @@ int main() {
     assert(operatingStatusProperty.id == Property::kSTATUS_4E6A.id);
     assert(operatingStatusValue.get<float>() == 64.0f);
 
+    const std::vector<std::uint8_t> pumpStatusOff{0x60, 0x79, 0xfa, 0x01, 0xd2, 0x02, 0x00};
+    const std::vector<std::uint8_t> pumpStatusOn{0x60, 0x79, 0xfa, 0x01, 0xd2, 0x02, 0x01};
+    const auto [pumpProperty, pumpValue] = processCanMessage(pumpStatusOff, Kessel.canId);
+    assert(pumpProperty.id == Property::kUNKNOWN_01D2.id);
+    assert((pumpValue.get<std::uint16_t>() & 0x0001U) == 0U);
+    assert((processCanMessage(pumpStatusOn, Kessel.canId).second.get<std::uint16_t>() & 0x0001U) != 0U);
+
     const std::vector<std::uint8_t> observedShortId{0xc2, 0x01, 0x0a, 0x1b, 0x0b, 0x00, 0x00};
     const auto [shortProperty, shortValue] = processCanMessage(observedShortId, 0x180);
     assert(shortProperty.name == "UNKNOWN_000A");
@@ -124,6 +131,11 @@ int main() {
     assert(test_canbus.sent_data.back() == (std::vector<std::uint8_t>{
         static_cast<std::uint8_t>(Manager.getReadId() >> 8U), static_cast<std::uint8_t>(Manager.getReadId()),
         0xfa, 0x4e, 0x6a, 0x00, 0x00}));
+
+    requestData(Kessel, Property::kUNKNOWN_01D2);
+    assert(test_canbus.sent_data.back() == (std::vector<std::uint8_t>{
+        static_cast<std::uint8_t>(Kessel.getReadId() >> 8U), static_cast<std::uint8_t>(Kessel.getReadId()),
+        0xfa, 0x01, 0xd2, 0x00, 0x00}));
 
     requestData(IWS, Property::kVERDICHTER_STARTS_K);
     assert(test_canbus.sent_data.back() == (std::vector<std::uint8_t>{

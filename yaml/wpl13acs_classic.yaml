@@ -63,6 +63,16 @@ esphome:
             id(SPEICHERLADEPUMPE).publish_state((status & 0x0100U) != 0U);
           });
 
+          CallbackHandler::instance().addCallback(std::make_pair(Kessel,Property::kUNKNOWN_01D2),[](const SimpleVariant& value){
+            const auto status{static_cast<std::uint16_t>(value)};
+            if (status == 0x8000U) {
+              ESP_LOGW("PUMPENSTATUS", "Register 0x01D2 is unavailable");
+              return;
+            }
+            id(PUMPENSTATUS_01D2_BIT0).publish_state((status & 0x0001U) != 0U);
+          });
+          queueRequest(Kessel, Property::kUNKNOWN_01D2);
+
 substitutions:
   espclient_can_id: "0x6a2"
   manager_can_id: "0x480"
@@ -148,6 +158,7 @@ interval:
     then:
       - lambda: |-
           queueRequest(Manager, Property::kSTATUS_4E5E);
+          queueRequest(Kessel, Property::kUNKNOWN_01D2);
 
 #########################################
 #                                       #
@@ -228,6 +239,7 @@ text_sensor:
 packages:
   HEIZKREISPUMPE:             !include { file: wp_binary.yaml, vars: { name: "HEIZKREISPUMPE" }}
   SPEICHERLADEPUMPE:          !include { file: wp_binary.yaml, vars: { name: "SPEICHERLADEPUMPE" }}
+  PUMPENSTATUS_01D2_BIT0:     !include { file: wp_binary.yaml, vars: { name: "PUMPENSTATUS_01D2_BIT0" }}
   # QUELLENPUMPE:              !include { file: wp_binary.yaml, vars: { name: "QUELLENPUMPE" }}
   # STOERAUSGANG:              !include { file: wp_binary.yaml, vars: { name: "STOERAUSGANG" }}
   # NHZ_1:                     !include { file: wp_binary.yaml, vars: { name: "NHZ_1" }}

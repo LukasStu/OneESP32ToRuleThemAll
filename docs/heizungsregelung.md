@@ -44,3 +44,12 @@ Die Herstellerunterlagen beschreiben Temperatur-Sollwertbildung und
 Spreizungsregelung getrennt. Dass die Spreizungsregelung auch im Festwertbetrieb
 aktiv bleibt, ist technisch plausibel, wird aber nicht ausdrücklich als
 gemeinsamer Betriebszustand dokumentiert.
+
+## Beobachteter Pumpenstatus
+
+Der Binärsensor `PUMPENSTATUS_01D2_BIT0` zeigt Bit 0 des nicht
+bytevertauschten Rohwerts von Register `0x01D2` am Kessel an. Das Register wird
+minütlich abgefragt. In den CAN-Logs ist das Bit sowohl beim Heizen als auch
+bei der Warmwasserbereitung gesetzt. Welche Pumpe oder welcher Ausgang damit
+angezeigt wird, ist nicht bestätigt. Bei einer Antwort `0x8000` wird eine
+Warnung protokolliert und der letzte Sensorwert beibehalten.
