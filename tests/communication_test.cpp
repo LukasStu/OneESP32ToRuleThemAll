@@ -76,7 +76,7 @@ int main() {
     const std::vector<std::uint8_t> pumpStatusOff{0x60, 0x79, 0xfa, 0x01, 0xd2, 0x02, 0x00};
     const std::vector<std::uint8_t> pumpStatusOn{0x60, 0x79, 0xfa, 0x01, 0xd2, 0x02, 0x01};
     const auto [pumpProperty, pumpValue] = processCanMessage(pumpStatusOff, Kessel.canId);
-    assert(pumpProperty.id == Property::kUNKNOWN_01D2.id);
+    assert(pumpProperty.id == Property::kSTATUS_01D2.id);
     assert((pumpValue.get<std::uint16_t>() & 0x0001U) == 0U);
     assert((processCanMessage(pumpStatusOn, Kessel.canId).second.get<std::uint16_t>() & 0x0001U) != 0U);
 
@@ -87,8 +87,8 @@ int main() {
 
     const std::vector<std::uint8_t> observedExtendedId{0xd2, 0x22, 0xfa, 0x09, 0x17, 0xfc, 0x18};
     const auto [extendedProperty, extendedValue] = processCanMessage(observedExtendedId, 0x480);
-    assert(extendedProperty.name == "UNKNOWN_0917");
-    assert(extendedValue.get<float>() == 64536.0f);
+    assert(extendedProperty.name == "EXV_REGELABWEICHUNG");
+    assert(extendedValue.get<float>() == -100.0f);
 
     const std::vector<std::uint8_t> operatingStatusResponse{0xd2, 0x22, 0xfa, 0x4e, 0x6a, 0x00, 0x20};
     assert(processCanMessage(operatingStatusResponse, 0x480).second.get<float>() == 32.0f);
@@ -132,7 +132,7 @@ int main() {
         static_cast<std::uint8_t>(Manager.getReadId() >> 8U), static_cast<std::uint8_t>(Manager.getReadId()),
         0xfa, 0x4e, 0x6a, 0x00, 0x00}));
 
-    requestData(Kessel, Property::kUNKNOWN_01D2);
+    requestData(Kessel, Property::kSTATUS_01D2);
     assert(test_canbus.sent_data.back() == (std::vector<std::uint8_t>{
         static_cast<std::uint8_t>(Kessel.getReadId() >> 8U), static_cast<std::uint8_t>(Kessel.getReadId()),
         0xfa, 0x01, 0xd2, 0x00, 0x00}));
