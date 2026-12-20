@@ -1,5 +1,18 @@
 # Regelungsprinzip der Stiebel Eltron WPL 13 ACS Classic mit WPM 3
 
+## Anlage des Betreibers
+
+Die Anlage ist von 2021 und besteht aus einer Stiebel Eltron WPL 13 ACS Classic,
+einem HSBC 200 vm3 und einer FEK im Flur des Obergeschosses. Die Komponenten und
+Versionsangaben lauten:
+
+- WPM3 (390-14): Wärmepumpenmanager als zentraler Systemregler.
+- FES (417-08): Bedien-/Fernbedieneinheit am Bus.
+- FEK (416-03): Raumfernbedienung / Bedienteil im OG-Flur.
+- MFG (20): Multifunktionsbaugruppe / Bus-Steuerung, unter anderem im Umfeld
+  von Umschalt- und Mischerfunktionen.
+- WP1 (446-06): Erste Wärmepumpe als Wärmeerzeuger am Bus.
+
 ## 1. Überblick
 
 Die Heizungsregelung besteht aus drei zusammenwirkenden Regelmechanismen:
@@ -29,7 +42,9 @@ Eine höhere Komforttemperatur führt somit zu einer höheren Heizanforderung.
 
 Der Raumeinfluss ergänzt die witterungsgeführte Regelung um die tatsächlich gemessene Raumtemperatur.
 
-Dafür benötigt der WPM 3 eine angeschlossene Fernbedienung FE7 mit integriertem Raumtemperaturfühler.
+Dafür benötigt der WPM 3 eine angeschlossene Fernbedienung mit
+Raumtemperaturfühler, zum Beispiel eine FEK oder FE7. In dieser Anlage ist eine
+FEK im OG-Flur angeschlossen.
 
 Die Regelung berücksichtigt die Abweichung zwischen Raum-Solltemperatur und Raum-Isttemperatur.
 
