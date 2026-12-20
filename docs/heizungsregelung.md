@@ -47,6 +47,9 @@ gemeinsamer Betriebszustand dokumentiert.
 
 ## Beobachteter Pumpenstatus
 
+Der Binärsensor `HEIZKREISPUMPE` zeigt Bit 0 von Register `0x4E5E` am
+Manager an. Die Zuordnung wurde vom Anlagenbetreiber bestätigt.
+
 Der Binärsensor `PUMPENSTATUS_01D2_BIT0` zeigt Bit 0 des nicht
 bytevertauschten Rohwerts von Register `0x01D2` am Kessel an. Das Register wird
 minütlich abgefragt. In den CAN-Logs ist das Bit sowohl beim Heizen als auch
