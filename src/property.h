@@ -97,6 +97,8 @@ struct Property : public detail::Property {
     PROPERTY(BIVALENZTEMPERATUR_WW, 0x01ad, Type::et_dec_val);
     PROPERTY(EINSATZGRENZE_HZG, 0x01ae, Type::et_dec_val);
     PROPERTY(EINSATZGRENZE_WW, 0x01af, Type::et_dec_val);
+    PROPERTY(AUSLEGUNGSTEMPERATUR, 0x0665, Type::et_dec_val);
+    PROPERTY(WAERMEBEDARF, 0x0666, Type::et_dec_val);
     PROPERTY(STATUS_0692, 0x0692);
     PROPERTY(KUEHLEN, 0x06a4, Type::et_bool);
     PROPERTY(ANLAGENFROST, 0x0a00, Type::et_dec_val);

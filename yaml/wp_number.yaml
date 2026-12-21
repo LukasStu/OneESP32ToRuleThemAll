@@ -3,6 +3,7 @@ defaults:
   step: "1"
   min: "0"
   max: "100"
+  optimistic: "true"
 
 number:
   - platform: template
@@ -15,7 +16,7 @@ number:
     unit_of_measurement: ${unit}
     mode: ${mode}
     initial_value: NAN
-    optimistic: true
+    optimistic: ${optimistic}
     set_action:
       - lambda: |-
           ESP_LOGI("Number", "Setting new value %f for %s", x, std::string(Property::k${property}.name).c_str());

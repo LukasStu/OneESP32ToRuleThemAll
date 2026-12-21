@@ -46,6 +46,11 @@ int main() {
     const std::vector<std::uint8_t> roomInfluenceTwenty{0xc0, 0x01, 0xfa, 0x01, 0x0f, 0x14, 0x00};
     assert(processCanMessage(roomInfluenceTwenty, 0x301).second.get<float>() == 20.0f);
 
+    const std::vector<std::uint8_t> designTemperature{0x22, 0x00, 0xfa, 0x06, 0x65, 0xff, 0xb9};
+    const std::vector<std::uint8_t> heatDemand{0x22, 0x00, 0xfa, 0x06, 0x66, 0x00, 0x40};
+    assert(processCanMessage(designTemperature, Kessel.canId).second.get<float>() == -7.1f);
+    assert(processCanMessage(heatDemand, Kessel.canId).second.get<float>() == 6.4f);
+
     const std::vector<std::uint8_t> zero{0xc0, 0x01, 0x11, 0x00, 0x00, 0x00, 0x00};
     const auto [zeroProperty, zeroValue] = processCanMessage(zero, 0x301);
     assert(zeroProperty.id == Property::kRAUMISTTEMP.id);
@@ -122,6 +127,13 @@ int main() {
     assert(transmissions.empty());
     processNextTransmission();
     assert(test_canbus.sent_data.size() == 2);
+
+    sendData(Kessel, Property::kAUSLEGUNGSTEMPERATUR,
+             *GetRawByType(SimpleVariant(-7.2f), Property::kAUSLEGUNGSTEMPERATUR.type));
+    assert(test_canbus.sent_data.back() == (std::vector<std::uint8_t>{0x30, 0x00, 0xfa, 0x06, 0x65, 0xff, 0xb8}));
+    sendData(Kessel, Property::kWAERMEBEDARF,
+             *GetRawByType(SimpleVariant(6.4f), Property::kWAERMEBEDARF.type));
+    assert(test_canbus.sent_data.back() == (std::vector<std::uint8_t>{0x30, 0x00, 0xfa, 0x06, 0x66, 0x00, 0x40}));
 
     requestData(Manager, Property::kSTATUS_4E5E);
     assert(test_canbus.sent_data.back() == (std::vector<std::uint8_t>{
