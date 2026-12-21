@@ -1,0 +1,245 @@
+title: Waermepumpe
+views:
+  - title: Waermepumpe
+    path: wp-prozessdaten
+    icon: mdi:heat-pump
+    type: sections
+    max_columns: 3
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: Betrieb und Hydraulik
+          - type: entities
+            show_header_toggle: false
+            entities:
+              - entity: binary_sensor.esp_heizbetrieb
+                name: Heizbetrieb
+                tap_action:
+                  action: none
+                hold_action:
+                  action: none
+              - entity: binary_sensor.esp_warmwasserbereitung
+                name: Warmwasserbereitung
+                tap_action:
+                  action: none
+                hold_action:
+                  action: none
+              - entity: binary_sensor.esp_abtauvorgang
+                name: Abtauvorgang
+                tap_action:
+                  action: none
+                hold_action:
+                  action: none
+              - entity: sensor.esp_home_esp_volumenstrom
+                name: Volumenstrom
+                tap_action:
+                  action: none
+                hold_action:
+                  action: none
+              - entity: sensor.esp_home_esp_istdrehzahl_verdichter
+                name: Verdichterdrehzahl
+                tap_action:
+                  action: none
+                hold_action:
+                  action: none
+          - type: markdown
+            title: Aktuelle Einordnung
+            content: >-
+              {% set raum = states('sensor.esp_home_esp_isttemperatur_fek') %}
+              {% set raumsoll = states('sensor.esp_home_esp_solltemperatur_fek') %}
+              {% set vorlauf = states('sensor.esp_home_esp_vorlaufisttemperatur_wp') %}
+              {% set ruecklauf = states('sensor.esp_home_esp_rucklauftemperatur_wp') %}
+
+              {% if is_number(raum) and is_number(raumsoll) %}
+              **Raum-Ist minus FEK-Soll:** {{ (raum | float - raumsoll | float) | round(1) }} K.
+              {% else %}
+              **Raumabweichung:** Messwert oder Sollwert nicht verfügbar.
+              {% endif %}
+
+              {% if is_state('binary_sensor.esp_heizbetrieb', 'on')
+                    and is_state('binary_sensor.esp_warmwasserbereitung', 'off')
+                    and is_state('binary_sensor.esp_abtauvorgang', 'off')
+                    and is_number(vorlauf) and is_number(ruecklauf) %}
+              **WP-Spreizung:** {{ (vorlauf | float - ruecklauf | float) | round(1) }} K.
+              Gegenüber dem eingestellten Soll von 4 K: {{ (vorlauf | float - ruecklauf | float - 4) | round(1) }} K.
+              {% else %}
+              **WP-Spreizung:** Nur bei erkanntem Heizbetrieb ohne Warmwasserbereitung
+              oder Abtauung und mit verfügbaren Temperaturen ausgewertet.
+              {% endif %}
+
+              Momentaufnahme, keine Bewertung der Regelgüte.
+              Die Erkennung der Betriebszustände ist noch nicht bestätigt.
+      - type: grid
+        cards:
+          - type: heading
+            heading: Heizung
+          - type: history-graph
+            title: Heizen
+            hours_to_show: 12
+            label_position: below
+            logarithmic_scale: false
+            entities:
+              - entity: sensor.esp_home_esp_solltemperatur_hk1
+                name: HK1 Soll
+              - entity: sensor.esp_home_esp_rucklaufisttemperatur
+                name: Anlagen Ruecklauf
+              - entity: sensor.esp_home_esp_volumenstrom
+                name: Volumenstrom
+              - entity: sensor.esp_home_esp_istdrehzahl_verdichter
+              - entity: binary_sensor.warmepumpe_heizkreispumpe
+              - entity: binary_sensor.warmepumpe_speicherladepumpe
+          - type: history-graph
+            title: WP-Vorlauf und WP-Ruecklauf - 24 Stunden
+            hours_to_show: 24
+            entities:
+              - entity: sensor.esp_home_esp_vorlaufisttemperatur_wp
+                name: WP-Vorlauf
+              - entity: sensor.esp_home_esp_rucklauftemperatur_wp
+                name: WP-Ruecklauf
+          - type: history-graph
+            title: Puffer Ist und Soll - 24 Stunden
+            hours_to_show: 24
+            entities:
+              - entity: sensor.esp_home_esp_puffertemperatur
+                name: Puffer Ist
+              - entity: sensor.esp_home_esp_puffersolltemperatur
+                name: Puffer Soll
+      - type: grid
+        cards:
+          - type: heading
+            heading: Raumtemperaturen
+          - type: history-graph
+            title: Raumtemperaturen und FEK-Soll - 24 Stunden
+            hours_to_show: 24
+            entities:
+              - entity: sensor.esp_home_esp_isttemperatur_fek
+                name: Raum Ist
+              - entity: sensor.esp_home_esp_solltemperatur_fek
+                name: FEK Soll
+              - entity: sensor.schlafzimmer_temperatur
+              - entity: sensor.dachgeschoss_temperatur
+          - type: statistics-graph
+            title: Raum- und Aussentemperatur - Tagesmittel
+            days_to_show: 7
+            period: day
+            chart_type: line
+            stat_types:
+              - mean
+            entities:
+              - entity: sensor.esp_home_esp_isttemperatur_fek
+                name: Raum Ist
+              - entity: sensor.esp_home_esp_aussentemperatur
+                name: Aussen
+              - sensor.wohnzimmer_temperatur
+              - sensor.schlafzimmer_temperatur
+              - sensor.dachgeschoss_temperatur
+      - type: grid
+        cards:
+          - type: heading
+            heading: Warmwasser
+          - type: history-graph
+            title: Warmwasserbereitung
+            hours_to_show: 12
+            entities:
+              - entity: sensor.esp_home_esp_warmwasser_solltemperatur
+                name: WW Soll
+              - entity: sensor.esp_home_esp_warmwasser_isttemperatur
+                name: WW Ist
+              - entity: sensor.esp_home_esp_vorlaufisttemperatur_wp
+                name: WP Vorlauf
+              - entity: sensor.esp_home_esp_rucklauftemperatur_wp
+                name: WP Ruecklauf
+              - entity: binary_sensor.esp_warmwasserbereitung
+      - type: grid
+        cards:
+          - type: heading
+            heading: Energieverbrauch
+            heading_style: title
+            icon: mdi:lightning-bolt
+          - type: entities
+            title: Elektrische Aufnahme heute
+            show_header_toggle: false
+            entities:
+              - entity: sensor.esp_el_aufnahmeleistung_heiz_summe_kwh
+                name: Heizen (kWh heute)
+                tap_action:
+                  action: none
+                hold_action:
+                  action: none
+              - entity: sensor.esp_el_aufnahmeleistung_ww_summe_kwh
+                name: Warmwasser (kWh heute)
+                tap_action:
+                  action: none
+                hold_action:
+                  action: none
+          - type: statistics-graph
+            title: Energieverbrauch – Tag
+            days_to_show: 30
+            period: day
+            chart_type: bar-stack
+            stat_types:
+              - change
+            entities:
+              - entity: sensor.esp_el_aufnahmeleistung_heiz_summe_kwh
+                name: Heizung
+              - entity: sensor.esp_el_aufnahmeleistung_ww_summe_kwh
+                name: Warmwasser
+          - type: statistics-graph
+            title: Energieverbrauch – Monat
+            days_to_show: 30
+            period: month
+            chart_type: bar-stack
+            stat_types:
+              - change
+            entities:
+              - entity: sensor.esp_el_aufnahmeleistung_heiz_summe_kwh
+                name: Heizung
+              - entity: sensor.esp_el_aufnahmeleistung_ww_summe_kwh
+                name: Warmwasser
+      - type: grid
+        cards:
+          - type: heading
+            heading: Verdichterstarts
+            heading_style: title
+            icon: mdi:heat-pump
+          - type: statistics-graph
+            title: Verdichterstarts – Tag
+            days_to_show: 4
+            period: day
+            chart_type: bar
+            stat_types:
+              - change
+            entities:
+              - entity: sensor.warmepumpe_verdichter_starts
+          - type: statistics-graph
+            title: Verdichterstarts – Monat
+            days_to_show: 365
+            period: month
+            chart_type: bar
+            stat_types:
+              - change
+            entities:
+              - entity: sensor.warmepumpe_verdichter_starts
+      - type: grid
+        cards:
+          - type: heading
+            heading: Verlauf
+          - type: history-graph
+            title: Verlauf
+            hours_to_show: 564
+            entities:
+              - sensor.esp_home_esp_puffersolltemperatur
+              - sensor.esp_home_esp_solltemperatur_hk1
+              - sensor.esp_home_esp_rucklaufisttemperatur
+              - sensor.esp_home_esp_vorlaufisttemperatur_wp
+              - sensor.esp_home_esp_rucklauftemperatur_wp
+              - sensor.esp_home_esp_volumenstrom
+              - sensor.esp_home_esp_istdrehzahl_verdichter
+              - sensor.warmepumpe_verdichter_starts
+              - sensor.esp_el_aufnahmeleistung_heiz_summe_kwh
+              - sensor.esp_home_esp_aussentemperatur
+              - sensor.esp_home_esp_solltemperatur_fek
+              - sensor.dachgeschoss_temperatur
+              - sensor.esp_home_esp_puffertemperatur
+              - sensor.esp_home_esp_status_4e6a
