@@ -196,6 +196,13 @@ Wichtig: Die Temperatur-Sollwertbildung und die Volumenstromregelung sind unters
 
 ## 8. Herstellerdokumentation
 
+- Bei Fragen zur Anlage zuerst die passenden, im Repository unter `docs/`
+  hinterlegten Herstelleranleitungen auswerten. Nur auf ausdrücklichen Wunsch
+  nach Internetrecherche oder wenn die lokalen Anleitungen nicht ausreichen,
+  ergänzend im Web recherchieren und die Quellen kennzeichnen.
+- Auf die zutreffende Gerätegeneration und Version achten; Informationen aus
+  anderen Anleitungen nicht ungekennzeichnet auf diese Anlage übertragen.
+
 Stiebel Eltron – Bedienungs- und Installationsanleitung Wärmepumpen-Manager WPM 3.
 
 Stiebel Eltron – Installationsanleitung WPL ACS Classic.
