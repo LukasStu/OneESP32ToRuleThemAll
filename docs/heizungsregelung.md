@@ -45,6 +45,15 @@ Spreizungsregelung getrennt. Dass die Spreizungsregelung auch im Festwertbetrieb
 aktiv bleibt, ist technisch plausibel, wird aber nicht ausdrücklich als
 gemeinsamer Betriebszustand dokumentiert.
 
+## Beobachtete IWS-Temperaturen
+
+`Rücklauftemperatur IWS` verwendet `0x0016` (bisher `T_06`) und fragt
+weiterhin das Heizmodul `0x500` ab. `Vorlauftemperatur IWS` verwendet
+`0x01D6` und fragt die IWS `0x514` ab. Beide Werte sind von den separaten
+Vorlauf- und Rücklaufwerten der HSBC zu unterscheiden. Die genaue Zuordnung
+der Fühler und die direkte IWS-Abfrage von `0x01D6` müssen an der Anlage
+verifiziert werden.
+
 ## Beobachteter Pumpenstatus
 
 Der Binärsensor `HEIZKREISPUMPE` zeigt Bit 0 von Register `0x4E5E` am

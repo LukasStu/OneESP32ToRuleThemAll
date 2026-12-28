@@ -34,6 +34,18 @@ int main() {
     assert(!isResponseTo(request, ESPClient));
     assert(!isResponseTo({}, ESPClient));
 
+    const std::vector<std::uint8_t> iwsReturn{0xd2, 0x22, 0xfa, 0x00, 0x16, 0x00, 0xf1};
+    const std::vector<std::uint8_t> iwsFlow{0xd2, 0x22, 0xfa, 0x01, 0xd6, 0x01, 0x3f};
+    const auto [returnProperty, returnValue] = processCanMessage(iwsReturn, Heizmodul.canId);
+    const auto [flowProperty, flowValue] = processCanMessage(iwsFlow, IWS.canId);
+    assert(returnProperty.id == Property::kRUECKLAUFTEMP_IWS.id);
+    assert(returnValue.get<float>() == 24.1f);
+    assert(flowProperty.id == Property::kVORLAUFTEMP_IWS.id);
+    assert(flowValue.get<float>() == 31.9f);
+    requestData(IWS, Property::kVORLAUFTEMP_IWS);
+    assert(test_canbus.sent_data.back() == (std::vector<std::uint8_t>{0xa1, 0x14, 0xfa, 0x01, 0xd6, 0x00, 0x00}));
+    test_canbus.sent_data.clear();
+
     const std::vector<std::uint8_t> temperature{0xc0, 0x01, 0x11, 0x00, 0xe6, 0x00, 0x00};
     const auto [property, value] = processCanMessage(temperature, 0x301);
     assert(property.id == Property::kRAUMISTTEMP.id);

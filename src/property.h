@@ -75,9 +75,10 @@ struct Property : public detail::Property {
     // with the heating-circuit return; the exact sensor assignments need verification.
     PROPERTY(VORLAUFSOLLTEMP, 0x0004, Type::et_dec_val);
     PROPERTY(AUSSENTEMP, 0x000c, Type::et_dec_val);
+    PROPERTY(RUECKLAUFTEMP_IWS, 0x0016, Type::et_dec_val);
     PROPERTY(PUFFERISTTEMPERATUR, 0x0078, Type::et_dec_val);
     PROPERTY(PUFFERSOLLTEMP, 0x01d5, Type::et_dec_val);
-    PROPERTY(VORLAUFTEMP, 0x01d6, Type::et_dec_val);
+    PROPERTY(VORLAUFTEMP_IWS, 0x01d6, Type::et_dec_val);
     PROPERTY(SOLLTEMP_HK1, 0x01d7, Type::et_dec_val);
     PROPERTY(RUECKLAUFISTTEMP, 0x02ca, Type::et_dec_val);
     PROPERTY(VORLAUFTEMP_06A2, 0x06a2, Type::et_dec_val);
@@ -158,7 +159,6 @@ struct Property : public detail::Property {
     PROPERTY(WAERMEERTRAG_HEIZ_SUM_MWH, 0x0931, Type::et_double_val);
 
     // Experimental temperature labels: the physical sensor assignments are unknown.
-    PROPERTY(T_06, 0x0016, Type::et_dec_val);
     PROPERTY(T_03, 0x0199, Type::et_dec_val);
     PROPERTY(T_01, 0x0a36, Type::et_dec_val);
     PROPERTY(T_02, 0xfdf4, Type::et_dec_val);
