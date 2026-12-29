@@ -329,7 +329,7 @@ packages:
   T_02:                      !include { file: wp_temperature.yaml, vars: { property: "T_02" , update_interval: $interval_fast, target: "MFG"  }}
   T_03:                      !include { file: wp_temperature.yaml, vars: { property: "T_03" , update_interval: $interval_fast, target: "Kessel"  }}
   T_04:                      !include { file: wp_temperature.yaml, vars: { property: "T_04" , update_interval: $interval_fast, target: "MFG"  }}
-  RUECKLAUFTEMP_IWS:         !include { file: wp_temperature.yaml, vars: { property: "RUECKLAUFTEMP_IWS", display_name: "Rücklauftemperatur IWS", update_interval: $interval_fast, target: "Heizmodul" }}
+  RUECKLAUFTEMP_IWS:         !include { file: wp_temperature.yaml, vars: { property: "RUECKLAUFTEMP_IWS", display_name: "Rücklauftemperatur IWS", update_interval: $interval_fast, target: "IWS" }}
   VORLAUFTEMP_IWS:           !include { file: wp_temperature.yaml, vars: { property: "VORLAUFTEMP_IWS", display_name: "Vorlauftemperatur IWS", update_interval: $interval_fast, target: "IWS" }}
   VD_HEIZBETRIEB:                      !include { file: wp_generic.yaml,      vars: { property: "VD_HEIZBETRIEB"                  , update_interval: $interval_fast, unit: "h"    , icon: "mdi:clock-outline" , accuracy_decimals: "0", target: "Manager"  }}
   VD_KUEHLEN:                           !include { file: wp_generic.yaml,      vars: { property: "VD_KUEHLEN", display_name: "Verdichterstunden Kühlen", update_interval: $interval_fast, unit: "h", icon: "mdi:clock-outline", accuracy_decimals: "0", target: "Manager" }}
