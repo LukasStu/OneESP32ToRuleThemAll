@@ -24,6 +24,7 @@ int main() {
     assert(processCanMessage(request, 0x301).first.id == Property::kINDEX_NOT_FOUND.id);
 
     assert(getCanMemberByCanId(0x514).has_value());
+    assert(getCanMemberByCanId(Display.canId).has_value());
     requestData(IWS, Property::kEL_AUFNAHMELEISTUNG_HEIZ_TAG_WH);
     assert(test_canbus.sent_data.back() == (std::vector<std::uint8_t>{0xa1, 0x14, 0xfa, 0x09, 0x1e, 0x00, 0x00}));
     test_canbus.sent_data.clear();
@@ -31,6 +32,7 @@ int main() {
     const std::vector<std::uint8_t> displayResponse{0x22, 0x00, 0xfa, 0x09, 0x1e, 0x01, 0xdd};
     assert(isResponseTo(energyResponse, ESPClient));
     assert(!isResponseTo(displayResponse, ESPClient));
+    assert(isResponseTo(displayResponse, Display));
     assert(!isResponseTo(request, ESPClient));
     assert(!isResponseTo({}, ESPClient));
 
@@ -42,6 +44,9 @@ int main() {
     assert(returnValue.get<float>() == 24.1f);
     assert(flowProperty.id == Property::kVORLAUFTEMP_IWS.id);
     assert(flowValue.get<float>() == 31.9f);
+    requestData(IWS, Property::kRUECKLAUFTEMP_IWS);
+    assert(test_canbus.sent_data.back() == (std::vector<std::uint8_t>{0xa1, 0x14, 0xfa, 0x00, 0x16, 0x00, 0x00}));
+    test_canbus.sent_data.clear();
     requestData(IWS, Property::kVORLAUFTEMP_IWS);
     assert(test_canbus.sent_data.back() == (std::vector<std::uint8_t>{0xa1, 0x14, 0xfa, 0x01, 0xd6, 0x00, 0x00}));
     test_canbus.sent_data.clear();

@@ -47,12 +47,13 @@ gemeinsamer Betriebszustand dokumentiert.
 
 ## Beobachtete IWS-Temperaturen
 
-`Rücklauftemperatur IWS` verwendet `0x0016` (bisher `T_06`) und fragt
-weiterhin das Heizmodul `0x500` ab. `Vorlauftemperatur IWS` verwendet
-`0x01D6` und fragt die IWS `0x514` ab. Beide Werte sind von den separaten
-Vorlauf- und Rücklaufwerten der HSBC zu unterscheiden. Die genaue Zuordnung
-der Fühler und die direkte IWS-Abfrage von `0x01D6` müssen an der Anlage
-verifiziert werden.
+`Rücklauftemperatur IWS` verwendet `0x0016` (bisher `T_06`), und
+`Vorlauftemperatur IWS` verwendet `0x01D6`. Beide Sensoren fragen die IWS
+`0x514` ab. Die vorhandenen Logs enthalten Antworten der IWS auf beide
+Register an das Display `0x100`; sie belegen jedoch keine gezielte Antwort an
+den ESP `0x6A2`. Die direkte Abfrage beider Werte durch den ESP muss daher im
+Livebetrieb verifiziert werden. Beide Werte sind von den separaten Vorlauf-
+und Rücklaufwerten der HSBC zu unterscheiden.
 
 ## Beobachteter Pumpenstatus
 
