@@ -3,13 +3,14 @@ defaults:
   step: "1"
   min: "0"
   max: "100"
+  icon: "mdi:tune"
   optimistic: "true"
 
 number:
   - platform: template
     name: ${property}
     id: ${property}
-    icon: "mdi:valve"
+    icon: ${icon}
     min_value: ${min}
     max_value: ${max}
     step: ${step}
